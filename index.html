@@ -136,10 +136,10 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
 <div class="wrap">
   <header class="top">
     <h1>台股趨勢分析工具</h1>
-    <p>輸入股票代號或選期貨，工具會抓公開資料、算均線與籌碼，再用白話說明目前的狀態。</p>
+    <p>輸入股票代號或選期貨，工具會抓公開資料、算均線、籌碼與財報指標，再用白話說明目前的狀態。</p>
   </header>
 
-  <div class="disclaimer"><strong>先說清楚：</strong>這是歷史資料分析，幫助你看懂走勢與風險，<strong>不是買賣建議</strong>，也不預測明天漲跌。資料來源為 FinMind 公開資料，籌碼為盤後資料。</div>
+  <div class="disclaimer"><strong>先說清楚：</strong>這是歷史資料分析，幫助你看懂走勢與風險，<strong>不是買賣建議</strong>，也不預測明天漲跌。資料來源為 FinMind 公開資料，籌碼為盤後資料，財報為已公布的歷史季度資料。</div>
 
   <nav class="tabs" role="tablist" aria-label="功能分頁">
     <button role="tab" id="tab-stock" aria-selected="true" data-panel="panel-stock">股票分析</button>
@@ -183,6 +183,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
     <div class="card">
       <h2>查台指期貨</h2>
       <p class="muted">三種期貨追蹤的都是台灣加權指數，差別只在契約大小：漲跌 1 點，一口的損益不同。</p>
+      <p class="small muted">期貨是追蹤指數的合約，沒有單一公司的財報，所以「財報健康檢查」不適用於期貨；想看公司體質，請到股票分析或財報分頁輸入股票代號。</p>
       <div class="examples" id="fut-buttons">
         <button type="button" class="fut-btn" data-fut="TX" aria-pressed="true">TX 大台（每點 200 元）</button>
         <button type="button" class="fut-btn" data-fut="MTX" aria-pressed="false">MTX 小台（每點 50 元）</button>
@@ -218,9 +219,23 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
   <!-- 財報 -->
   <section class="panel" id="panel-fin" role="tabpanel" aria-labelledby="tab-fin">
     <div class="card">
-      <h2>財報健康檢查（下一版）</h2>
-      <p>這一版先把價格、量能與籌碼做好。下一版會加入損益表、資產負債表與現金流量表，學看一家公司體質好不好：賺不賺錢、負債重不重、現金流健不健康。</p>
-      <p class="muted">在功能完成並驗證之前，這裡不放任何分數或評等，免得用沒根據的數字誤導你。</p>
+      <h2>財報健康檢查</h2>
+      <p class="muted">看一家公司體質好不好：財務體質、獲利能力、ROE 拆解、現金流品質。數字來自公開財報（損益表、資產負債表、現金流量表與月營收），是歷史資料分析，不是買賣建議；本頁不做估值，也不給分數或評等。</p>
+      <form class="controls" id="fin-form">
+        <label>股票代號
+          <input id="fin-id" inputmode="numeric" autocomplete="off" value="2330" maxlength="10" aria-label="財報股票代號">
+        </label>
+        <button class="btn" type="submit" id="fin-go">開始檢查</button>
+      </form>
+      <div class="examples"><span>常用範例：</span>
+        <button type="button" data-fin="2330">2330 台積電</button>
+        <button type="button" data-fin="2317">2317 鴻海</button>
+        <button type="button" data-fin="2454">2454 聯發科</button>
+        <button type="button" data-fin="2412">2412 中華電</button>
+      </div>
+      <p class="small muted">財報健康檢查只適用於一般公司股票。ETF 是基金、期貨是合約，都沒有單一公司的財報，輸入後會顯示說明，不會硬湊數字。</p>
+      <div class="status" id="fin-status" role="status"></div>
+      <div id="fin-result"></div>
     </div>
   </section>
 
@@ -229,15 +244,15 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
     <p class="muted">五個步驟，就是寫程式做投資工具的核心流程，你不用看懂程式碼，先懂流程就好。</p>
     <div class="steps">
       <div class="step"><b>1. 規格</b><p>先用中文講清楚：要回答什麼問題、看哪些數字、輸出什麼報告。</p></div>
-      <div class="step"><b>2. API 抓資料</b><p>程式向 FinMind 資料櫃檯要股價、期貨與籌碼資料，不用自己一筆一筆抄。</p></div>
-      <div class="step"><b>3. 程式計算</b><p>均線、RSI、報酬率、法人買賣超都由程式算，數字可重現、可檢查。</p></div>
+      <div class="step"><b>2. API 抓資料</b><p>程式向 FinMind 資料櫃檯要股價、期貨、籌碼與財報資料，不用自己一筆一筆抄。</p></div>
+      <div class="step"><b>3. 程式計算</b><p>均線、RSI、報酬率、法人買賣超、毛利率、ROE 與自由現金流都由程式算，數字可重現、可檢查。</p></div>
       <div class="step"><b>4. 白話解讀</b><p>用固定規則把數字翻成中文，並引用實際數字，不讓解讀偷換概念。</p></div>
       <div class="step"><b>5. 風險提醒</b><p>標明資料日期與限制：指標描述現在的狀態，不是預測未來。</p></div>
     </div>
   </div>
 
   <footer>
-    <p>資料來源：FinMind 公開資料（股價、期貨日成交、三大法人買賣超、融資融券、期貨法人未平倉）。籌碼與融資融券為盤後資料，融資融券有時比股價晚一天，頁面會標明各自的資料日期。本工具只做歷史分析，不是買賣建議。</p>
+    <p>資料來源：FinMind 公開資料（股價、期貨日成交、三大法人買賣超、融資融券、期貨法人未平倉、損益表、資產負債表、現金流量表、月營收）。籌碼與融資融券為盤後資料，融資融券有時比股價晚一天；財報為已公布的歷史季度資料，月營收通常比財報新，頁面會標明各自的資料期間。本工具只做歷史分析，不是買賣建議，也不做估值。</p>
   </footer>
 </div>
 
@@ -623,6 +638,7 @@ function chipStockText(s){
 function runStock(id, months){
   var status = $("stock-status"), result = $("stock-result"), btn = $("stock-go");
   currentStock = id;
+  if ($("fin-id") && $("fin-id").value.trim() !== id){ $("fin-id").value = id; finLoadedFor = null; }
   setStatus(status, "loading", "正在抓取 "+id+" 的股價與籌碼資料…");
   btn.disabled = true;
   fetchData("TaiwanStockPrice", id, startDate(months, 100)).then(function(rows){
@@ -646,13 +662,21 @@ function runStock(id, months){
       html += interpBox("量能", volumeText(a));
       html += interpBox("籌碼", chipStockText(chipOut.summary));
       html += interpBox("風險", riskText(a));
-      html += interpBox("需要再查證", "價格與籌碼只是一部分。還要查：公司最近營收與財報、產業景氣、有沒有重大訊息、以及你自己的資金期限與能承受的損失。財報健康檢查會在下一版加入。");
+      html += interpBox("需要再查證", "價格與籌碼只是一部分。還要查：公司最近營收與財報（可按下方按鈕看這檔的財報健康檢查）、產業景氣、有沒有重大訊息、以及你自己的資金期限與能承受的損失。");
       html += '</div>';
+      html += '<p style="margin-top:12px"><button type="button" class="btn secondary" id="stock-to-fin">看股票 '+esc(id)+' 的財報健康檢查</button></p>';
       html += dailyTable(a, "元", "成交量（股）");
       result.innerHTML = html;
       setStatus(status, "", "");
       var canvas = result.querySelector("canvas.chart:not(.chip-chart)");
       if (canvas) drawPriceChart(canvas, a, "元");
+      var toFin = $("stock-to-fin");
+      if (toFin) toFin.addEventListener("click", function(){
+        switchTab("panel-fin");
+        $("fin-id").value = id;
+        runFin(id);
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
       var chipCanvas = result.querySelector("canvas.chip-chart");
       if (chipCanvas && chipOut.summary){
         drawBarChart(chipCanvas, chipOut.summary.days.slice(-20).map(function(d){
@@ -779,6 +803,328 @@ function runFutures(id, months){
     });
   }).catch(function(){
     setStatus(status, "error", "目前連不上資料來源，所以沒有顯示任何數字——寧可空白，也不拿假資料充數。下一步：確認網路連線後，過幾分鐘再按一次「開始分析」。");
+  }).then(function(){ btn.disabled = false; });
+}
+
+/* ---------- 財報健康檢查 ---------- */
+var finLoadedFor = null;
+function pivotFin(rows){
+  var out = {};
+  (rows||[]).forEach(function(r){
+    if (!r.date || !r.type) return;
+    if (!out[r.date]) out[r.date] = {};
+    out[r.date][r.type] = r.value;
+  });
+  return out;
+}
+function pickFin(obj, names){
+  if (!obj) return null;
+  for (var i=0;i<names.length;i++){
+    if (obj[names[i]] !== undefined && obj[names[i]] !== null && isFinite(obj[names[i]])) return obj[names[i]];
+  }
+  return null;
+}
+function fmtYi(v){
+  if (v === null || v === undefined || !isFinite(v)) return "—";
+  var yi = v / 1e8, a = Math.abs(yi);
+  if (a >= 0.01) return fmt(yi, a >= 100 ? 0 : a >= 10 ? 1 : 2) + " 億元";
+  return fmt(v / 1e4, 0) + " 萬元";
+}
+function fmtRatioPct(v, digits){
+  if (v === null || v === undefined || !isFinite(v)) return "—";
+  return fmt(v * 100, digits === undefined ? 1 : digits) + "%";
+}
+function growthPct(now, before){
+  if (now === null || before === null || !before) return null;
+  return (now / before - 1) * 100;
+}
+function quarterLabel(date){
+  var y = date.slice(0,4), m = Number(date.slice(5,7));
+  var q = m <= 3 ? 1 : m <= 6 ? 2 : m <= 9 ? 3 : 4;
+  return y + " 年 Q" + q;
+}
+function ytdLabel(date){
+  var y = date.slice(0,4), m = Number(date.slice(5,7));
+  if (m <= 3) return y + " 年 Q1（1–3 月累計）";
+  if (m <= 6) return y + " 年上半年（1–6 月累計）";
+  if (m <= 9) return y + " 年前三季（1–9 月累計）";
+  return y + " 年全年（1–12 月累計）";
+}
+function finFetch(dataset, id, start){
+  return fetchData(dataset, id, start).then(function(rows){
+    return {ok:true, rows:rows};
+  }).catch(function(){ return {ok:false, rows:null}; });
+}
+function runFin(id){
+  var status = $("fin-status"), result = $("fin-result"), btn = $("fin-go");
+  finLoadedFor = id;
+  setStatus(status, "loading", "正在抓取 "+id+" 的財報資料（損益表、資產負債表、現金流量表、月營收）…");
+  btn.disabled = true;
+  Promise.all([
+    finFetch("TaiwanStockFinancialStatements", id, startDate(30, 0)),
+    finFetch("TaiwanStockBalanceSheet", id, startDate(30, 0)),
+    finFetch("TaiwanStockCashFlowsStatement", id, startDate(30, 0)),
+    finFetch("TaiwanStockMonthRevenue", id, startDate(24, 0))
+  ]).then(function(res){
+    var incRes = res[0], balRes = res[1], cfRes = res[2], mrRes = res[3];
+    if (!incRes.ok && !balRes.ok && !cfRes.ok && !mrRes.ok){
+      setStatus(status, "error", "目前連不上資料來源，所以沒有顯示任何財報數字——寧可空白，也不拿假資料充數。下一步：確認網路連線後，過幾分鐘再按一次「開始檢查」。");
+      result.innerHTML = "";
+      return;
+    }
+    var inc = pivotFin(incRes.rows), bal = pivotFin(balRes.rows), cf = pivotFin(cfRes.rows);
+    var incDates = Object.keys(inc).filter(function(d){
+      return pickFin(inc[d], ["Revenue"]) !== null;
+    }).sort();
+    if (!incDates.length){
+      setStatus(status, "error", "查不到代號「"+id+"」的公司財報。ETF 是基金、期貨是合約，都沒有單一公司的損益表與資產負債表，所以不適用財報健康檢查；若是一般公司股票，請確認代號是否正確（例如 2330、2317）再按一次「開始檢查」。");
+      result.innerHTML = "";
+      return;
+    }
+    var balDates = Object.keys(bal).filter(function(d){
+      return pickFin(bal[d], ["TotalAssets"]) !== null;
+    }).sort();
+    var cfDates = Object.keys(cf).filter(function(d){
+      return pickFin(cf[d], ["CashFlowsFromOperatingActivities","NetCashInflowFromOperatingActivities"]) !== null;
+    }).sort();
+    var latestDate = incDates[incDates.length-1];
+    var yoyDate = incDates.length >= 5 ? incDates[incDates.length-5] : null;
+    var ttmDates = incDates.length >= 4 ? incDates.slice(-4) : null;
+    function incVal(date, names){ return date ? pickFin(inc[date], names) : null; }
+    function sumInc(dates, names){
+      if (!dates) return null;
+      var s = 0;
+      for (var i=0;i<dates.length;i++){
+        var v = incVal(dates[i], names);
+        if (v === null) return null;
+        s += v;
+      }
+      return s;
+    }
+    var NET = ["IncomeAfterTaxes","NetIncome","IncomeFromContinuingOperations"];
+    var rev = incVal(latestDate, ["Revenue"]);
+    var revYoY = yoyDate ? growthPct(rev, incVal(yoyDate, ["Revenue"])) : null;
+    var gross = incVal(latestDate, ["GrossProfit"]);
+    var opInc = incVal(latestDate, ["OperatingIncome"]);
+    var net = incVal(latestDate, NET);
+    var eps = incVal(latestDate, ["EPS"]);
+    var grossMargin = (gross !== null && rev) ? gross/rev : null;
+    var grossMarginYoY = null;
+    if (yoyDate){
+      var g0 = incVal(yoyDate, ["GrossProfit"]), r0 = incVal(yoyDate, ["Revenue"]);
+      if (g0 !== null && r0) grossMarginYoY = g0/r0;
+    }
+    var opMargin = (opInc !== null && rev) ? opInc/rev : null;
+    var netMarginQ = (net !== null && rev) ? net/rev : null;
+    var ttmRev = sumInc(ttmDates, ["Revenue"]);
+    var ttmNet = sumInc(ttmDates, NET);
+    var ttmEps = sumInc(ttmDates, ["EPS"]);
+
+    var balDate = balDates.length ? balDates[balDates.length-1] : null;
+    var balYoYDate = balDates.length >= 5 ? balDates[balDates.length-5] : null;
+    function balVal(date, names){ return date ? pickFin(bal[date], names) : null; }
+    var assets = balVal(balDate, ["TotalAssets"]);
+    var liab = balVal(balDate, ["Liabilities","TotalLiabilities"]);
+    var equity = balVal(balDate, ["Equity"]);
+    var curAssets = balVal(balDate, ["CurrentAssets"]);
+    var curLiab = balVal(balDate, ["CurrentLiabilities"]);
+    var cash = balVal(balDate, ["CashAndCashEquivalents"]);
+    var inventories = balVal(balDate, ["Inventories"]);
+    var receivables = balVal(balDate, ["AccountsReceivableNet","AccountsReceivable"]);
+    var debtRatio = (liab !== null && assets) ? liab/assets : null;
+    var debtRatioYoY = null;
+    if (balYoYDate){
+      var l0 = balVal(balYoYDate, ["Liabilities","TotalLiabilities"]), a0 = balVal(balYoYDate, ["TotalAssets"]);
+      if (l0 !== null && a0) debtRatioYoY = l0/a0;
+    }
+    var currentRatio = (curAssets !== null && curLiab) ? curAssets/curLiab : null;
+    var cashRatio = (cash !== null && assets) ? cash/assets : null;
+    var invYoY = balYoYDate ? growthPct(inventories, balVal(balYoYDate, ["Inventories"])) : null;
+    var arYoY = balYoYDate ? growthPct(receivables, balVal(balYoYDate, ["AccountsReceivableNet","AccountsReceivable"])) : null;
+
+    /* ROE 拆解：近四季淨利 ÷ 平均權益，平均取一年前同季與最新季的期初期末平均 */
+    var avgAssets = null, avgEquity = null;
+    if (balYoYDate && assets !== null && equity !== null){
+      var aBeg = balVal(balYoYDate, ["TotalAssets"]), eBeg = balVal(balYoYDate, ["Equity"]);
+      if (aBeg !== null && eBeg !== null){ avgAssets = (aBeg+assets)/2; avgEquity = (eBeg+equity)/2; }
+    }
+    var dupontMargin = (ttmNet !== null && ttmRev) ? ttmNet/ttmRev : null;
+    var turnover = (ttmRev !== null && avgAssets) ? ttmRev/avgAssets : null;
+    var leverage = (avgAssets !== null && avgEquity) ? avgAssets/avgEquity : null;
+    var roe = (ttmNet !== null && avgEquity) ? ttmNet/avgEquity : null;
+
+    /* 現金流量表是年初累計（YTD），期間淨利要取同年同期間的單季加總 */
+    var cfDate = cfDates.length ? cfDates[cfDates.length-1] : null;
+    var ocf = cfDate ? pickFin(cf[cfDate], ["CashFlowsFromOperatingActivities","NetCashInflowFromOperatingActivities"]) : null;
+    var capexRaw = cfDate ? pickFin(cf[cfDate], ["PropertyAndPlantAndEquipment","PaymentsForPropertyPlantAndEquipment","AcquisitionOfPropertyPlantAndEquipment","PurchaseOfPropertyPlantAndEquipment"]) : null;
+    var capex = capexRaw === null ? null : Math.abs(capexRaw);
+    var fcf = (ocf !== null && capex !== null) ? ocf - capex : null;
+    var ytdNet = null;
+    if (cfDate){
+      var ytdDates = incDates.filter(function(d){
+        return d.slice(0,4) === cfDate.slice(0,4) && d <= cfDate;
+      });
+      ytdNet = sumInc(ytdDates.length ? ytdDates : null, NET);
+    }
+    var ocfRatio = (ocf !== null && ytdNet) ? ocf/ytdNet : null;
+
+    /* 月營收 */
+    var mr = (mrRes.rows||[]).filter(function(r){ return r.revenue_year && r.revenue_month; })
+      .sort(function(x,y){ return (x.revenue_year*100+x.revenue_month) - (y.revenue_year*100+y.revenue_month); });
+    var mrLatest = mr.length ? mr[mr.length-1] : null;
+    var mrYoY = null;
+    if (mrLatest){
+      for (var i=0;i<mr.length;i++){
+        if (mr[i].revenue_year === mrLatest.revenue_year-1 && mr[i].revenue_month === mrLatest.revenue_month){
+          mrYoY = growthPct(mrLatest.revenue, mr[i].revenue);
+        }
+      }
+    }
+
+    var html = '<h3 style="margin-top:16px">股票 '+esc(id)+' 財報健康檢查</h3>';
+    html += '<p class="muted">財報期間：最新一季為 <strong>'+quarterLabel(latestDate)+'</strong>（'+latestDate+'）'+
+      (balDate && balDate !== latestDate ? '，資產負債表為 '+quarterLabel(balDate)+'（'+balDate+'）' : '')+
+      (mrLatest ? '；最新月營收為 '+mrLatest.revenue_year+' 年 '+mrLatest.revenue_month+' 月' : '；月營收資料暫缺')+
+      '。以下都是已公布的歷史數字，描述公司過去的體質，不是買賣建議，也不含估值（股價貴不貴要另外看）。</p>';
+
+    /* 1 財務體質 */
+    html += '<h3>1. 財務體質：負債重不重、短期還不還得出來</h3><div class="grid">';
+    html += statCard("負債比", fmtRatioPct(debtRatio),
+      debtRatioYoY === null ? (balDate ? quarterLabel(balDate) : "") :
+        "一年前 "+fmtRatioPct(debtRatioYoY)+"，"+(debtRatio>debtRatioYoY ? "上升" : debtRatio<debtRatioYoY ? "下降" : "持平")+" "+fmt(Math.abs((debtRatio-debtRatioYoY)*100),1)+" 個百分點",
+      "總負債 ÷ 總資產，代表公司資產有多少是借來的。比例越低財務越穩健；一般公司超過 60% 就要特別留意，金融業因為業務性質不同不能這樣比。");
+    html += statCard("流動比", currentRatio === null ? "—" : fmt(currentRatio,2)+" 倍", "",
+      "流動資產 ÷ 流動負債，看一年內到期的債還不還得出來。1 倍以上表示短期資產夠付短期負債，低於 1 倍要小心資金周轉。");
+    html += statCard("現金水位", fmtYi(cash),
+      cashRatio === null ? "" : "占總資產 "+fmtRatioPct(cashRatio),
+      "現金及約當現金的金額。現金多代表遇到景氣逆風或要投資時比較有本錢，但也要看它是不是借來的，所以要和負債比一起看。");
+    html += statCard("總資產／權益", fmtYi(assets), "權益（股東的錢）"+fmtYi(equity),
+      "資產是公司擁有的全部資源，權益是扣掉負債後真正屬於股東的部分。資產＝負債＋權益。");
+    html += '</div>';
+
+    /* 2 獲利能力 */
+    html += '<h3>2. 獲利能力：賺不賺錢、成長快不快</h3><div class="grid">';
+    html += statCard("最新季營收", fmtYi(rev),
+      revYoY === null ? quarterLabel(latestDate) : quarterLabel(latestDate)+"，年增 "+pct(revYoY),
+      "單一季度的營業收入，年增是和去年同季比（避開季節性）。營收成長是獲利的源頭，但要再看毛利率有沒有跟上。");
+    html += statCard("毛利率", fmtRatioPct(grossMargin),
+      grossMarginYoY === null ? "" : "去年同季 "+fmtRatioPct(grossMarginYoY),
+      "（營收－營業成本）÷ 營收，代表產品本身賺不賺錢。毛利率上升通常代表定價能力或產品組合變好，下降要查是降價競爭還是成本上升。");
+    html += statCard("營益率", fmtRatioPct(opMargin), "",
+      "營業利益 ÷ 營收，扣掉研發、行銷、管理等營業費用後，本業真正賺到的比例。這是看本業競爭力最乾淨的數字。");
+    html += statCard("淨利率（單季）", fmtRatioPct(netMarginQ), "單季淨利 "+fmtYi(net),
+      "淨利 ÷ 營收，連業外損益和稅都扣完後，每做 100 元生意最後留下多少。");
+    html += statCard("EPS（單季／近四季）",
+      (eps === null ? "—" : fmt(eps,2)+" 元"),
+      ttmEps === null ? "近四季資料不足" : "近四季合計 "+fmt(ttmEps,2)+" 元",
+      "每股盈餘，公司賺的錢分到每一股是多少。近四季合計（TTM）把最近四個季度加起來，避開單季季節性，比較能代表一整年的賺錢能力。");
+    html += statCard("近四季營收／淨利",
+      ttmRev === null ? "—" : fmtYi(ttmRev),
+      ttmNet === null ? "" : "近四季淨利 "+fmtYi(ttmNet),
+      "最近四個季度加總（TTM）。用一整年來看，數字比較穩定，不會被單一季度的淡旺季誤導。");
+    html += statCard("最新月營收",
+      mrLatest ? fmtYi(mrLatest.revenue) : "—",
+      mrLatest ? mrLatest.revenue_year+" 年 "+mrLatest.revenue_month+" 月"+(mrYoY===null ? "" : "，年增 "+pct(mrYoY)) : "資料暫缺",
+      "月營收每月公布，比季報新，是最早看到營運動向的數字。但單月波動大，要看年增趨勢，不要被一個月嚇到或衝昏頭。");
+    html += '</div>';
+    var qRows = incDates.slice(-8);
+    html += '<h3>最近 '+qRows.length+' 季營收與 EPS</h3><div class="table-scroll"><table><thead><tr><th>季度</th><th>營收</th><th>EPS（元）</th></tr></thead><tbody>';
+    qRows.slice().reverse().forEach(function(d){
+      var e = incVal(d, ["EPS"]);
+      html += '<tr><td>'+quarterLabel(d)+'</td><td>'+fmtYi(incVal(d, ["Revenue"]))+'</td><td>'+(e===null?"—":fmt(e,2))+'</td></tr>';
+    });
+    html += '</tbody></table></div>';
+
+    /* 3 ROE 拆解 */
+    html += '<h3>3. ROE 拆解：高報酬是靠獲利，還是靠借錢</h3>';
+    if (roe === null){
+      html += '<p class="muted">近四季或資產負債表資料不足，算不出可靠的 ROE 拆解，所以不顯示。</p>';
+    } else {
+      html += '<div class="grid">';
+      html += statCard("ROE（近四季）", fmtRatioPct(roe), "近四季淨利 ÷ 平均權益",
+        "股東權益報酬率，股東投入的錢一年賺回多少百分比。長期能維持 15% 以上通常算優秀，但要拆開看來源，不能只看數字大。");
+      html += statCard("淨利率（近四季）", fmtRatioPct(dupontMargin), "近四季淨利 ÷ 近四季營收",
+        "拆解的第一塊：每做 100 元生意留下多少淨利。越高代表產品與成本控制越強。");
+      html += statCard("資產週轉率", turnover === null ? "—" : fmt(turnover,2)+" 倍", "近四季營收 ÷ 平均資產",
+        "拆解的第二塊：公司用 1 元資產一年能做出多少營收。越高代表資產運用效率越好。平均資產取一年前同季與最新季的平均。");
+      html += statCard("財務槓桿", leverage === null ? "—" : fmt(leverage,2)+" 倍", "平均資產 ÷ 平均權益",
+        "拆解的第三塊：股東出 1 元、公司總共運用多少元資產。數字越大代表借的錢越多，ROE 被槓桿放大，風險也跟著放大。");
+      html += '</div>';
+      var roeText;
+      if (ttmNet !== null && ttmNet < 0){
+        roeText = "近四季是虧損，ROE 為 "+fmtRatioPct(roe)+"，拆解的重點先放在為什麼虧損：是毛利率掉下來、營收衰退，還是業外損失。";
+      } else if (leverage !== null && leverage >= 3){
+        roeText = "ROE "+fmtRatioPct(roe)+" ＝ 淨利率 "+fmtRatioPct(dupontMargin)+" × 資產週轉 "+fmt(turnover,2)+" × 槓桿 "+fmt(leverage,2)+"。槓桿偏高，代表這個報酬有相當部分是靠借錢撐出來的，景氣反轉時利息與還款壓力會先到，要特別小心負債比與現金流。";
+      } else {
+        roeText = "ROE "+fmtRatioPct(roe)+" ＝ 淨利率 "+fmtRatioPct(dupontMargin)+" × 資產週轉 "+fmt(turnover,2)+" × 槓桿 "+fmt(leverage,2)+"。槓桿不高，代表高 ROE 主要靠獲利能力（淨利率），不是靠借錢撐的，體質相對扎實；但獲利能力能不能持續，還要看產業競爭與下一季財報。";
+      }
+      html += '<div class="interp">'+interpBox("白話解讀", roeText)+'</div>';
+    }
+
+    /* 4 現金流品質 */
+    html += '<h3>4. 現金流品質：賺到的錢有沒有真的進口袋</h3>';
+    if (ocf === null){
+      html += '<p class="muted">現金流量表資料目前抓不到或這檔股票沒有資料，其他分析不受影響，稍後可再按一次檢查。</p>';
+    } else {
+      html += '<p class="small muted">現金流量表是年初累計數字，以下期間為 <strong>'+ytdLabel(cfDate)+'</strong>，不是單一季度。</p>';
+      html += '<div class="grid">';
+      html += statCard("營運現金流", fmtYi(ocf), ytdLabel(cfDate),
+        "本業實際收進來的現金。會計上的淨利可能包含還沒收到的應收帳款，營運現金流看的是錢有沒有真的進來。");
+      html += statCard("營運現金流 ÷ 淨利", ocfRatio === null ? "—" : fmt(ocfRatio,2)+" 倍",
+        ytdNet === null ? "" : "同期淨利 "+fmtYi(ytdNet),
+        "大於 1 倍代表賺到的利潤有變成現金，品質好；長期小於 1 倍甚至為負，要懷疑利潤卡在應收帳款或存貨裡。");
+      html += statCard("資本支出", capex === null ? "—" : fmtYi(capex), "取得不動產、廠房及設備",
+        "公司為了未來成長買設備、蓋廠花的錢。資本支出大不一定是壞事，重點是之後能不能帶來營收與現金流。");
+      html += statCard("自由現金流", fcf === null ? "—" : fmtYi(fcf), "營運現金流 − 資本支出",
+        "扣掉維持與擴充營運的投資後，真正剩下、可以還債、配息或存起來的現金。長期為正，公司比較能自給自足；長期為負代表要靠借錢或增資撐。");
+      html += '</div>';
+    }
+
+    /* 警訊（實際數字觸發，不放假分數） */
+    var warns = [];
+    if (invYoY !== null && (invYoY >= 30 || (revYoY !== null && invYoY > revYoY + 15))){
+      warns.push("存貨年增 "+pct(invYoY)+"（存貨 "+fmtYi(inventories)+"），增幅明顯"+
+        (revYoY === null ? "" : "，同期單季營收年增 "+pct(revYoY))+
+        "。要查證這是因應訂單提前備貨，還是產品賣不掉的庫存累積；後者之後可能要認列跌價損失。");
+    }
+    if (arYoY !== null && revYoY !== null && arYoY > revYoY + 15 && arYoY > 20){
+      warns.push("應收帳款年增 "+pct(arYoY)+"，明顯高於單季營收年增 "+pct(revYoY)+"。代表賣出去的錢收回來的速度變慢，要留意客戶付款能力與壞帳風險。");
+    }
+    if (ocfRatio !== null && ytdNet !== null && ytdNet > 0 && ocfRatio < 0.8){
+      warns.push("營運現金流只有同期淨利的 "+fmt(ocfRatio,2)+" 倍（"+ytdLabel(cfDate)+"），利潤變成現金的速度跟不上，要查錢是不是卡在應收帳款或存貨。");
+    }
+    if (fcf !== null && fcf < 0){
+      warns.push("自由現金流為負（"+fmtYi(fcf)+"，"+ytdLabel(cfDate)+"），代表營運賺的現金不夠支應資本支出，缺口要靠既有現金、借錢或增資補。短期投資期可以理解，長期如此要小心。");
+    }
+    if (debtRatio !== null && debtRatio > 0.7){
+      warns.push("負債比 "+fmtRatioPct(debtRatio)+" 偏高，資產大多是借來的，利率上升或景氣反轉時壓力會先到。金融業業務性質不同，請勿直接套用。");
+    } else if (debtRatio !== null && debtRatioYoY !== null && debtRatio - debtRatioYoY > 0.05){
+      warns.push("負債比從一年前的 "+fmtRatioPct(debtRatioYoY)+" 上升到 "+fmtRatioPct(debtRatio)+"，一年上升超過 5 個百分點，要查借錢是為了投資擴產，還是補營運缺口。");
+    }
+    if (currentRatio !== null && currentRatio < 1){
+      warns.push("流動比只有 "+fmt(currentRatio,2)+" 倍，低於 1 倍，一年內要還的債比短期能變現的資產多，資金周轉要特別留意。");
+    }
+    if (grossMargin !== null && grossMarginYoY !== null && grossMarginYoY - grossMargin > 0.05){
+      warns.push("毛利率從去年同季的 "+fmtRatioPct(grossMarginYoY)+" 降到 "+fmtRatioPct(grossMargin)+"，一年掉超過 5 個百分點，要查是降價競爭、產品組合變差，還是成本上升。");
+    }
+    if (net !== null && net < 0){
+      warns.push("最新季淨利為負（"+fmtYi(net)+"），這一季是虧損的。要分清楚是一次性業外損失，還是本業本身在賠錢。");
+    }
+    html += '<h3>需要查證的警訊</h3>';
+    if (!warns.length){
+      html += '<p>用上面實際數字檢查過存貨、應收帳款、現金流、自由現金流、負債比、流動比與毛利率變化，<strong>未見明顯警訊</strong>。這不代表公司沒有風險，只是這幾項指標目前沒有觸發提醒；產業景氣、客戶集中、重大訊息還是要另外查。</p>';
+    } else {
+      html += '<div class="interp">' + warns.map(function(w, i){
+        return interpBox("提醒 "+(i+1), w);
+      }).join("") + '</div>';
+      html += '<p class="small muted">提醒是「要去查證」，不是「公司出事了」。例如存貨大增可能是接了大單提前備貨，查完原因再下結論。</p>';
+    }
+    html += '<div class="disclaimer"><strong>再提醒一次：</strong>財報是歷史資料，公司體質好不代表股價便宜，也不代表未來繼續成長。本頁不做估值、不是買賣建議；做決定前請把財報、價格走勢、籌碼與你能承受的損失一起看。</div>';
+
+    result.innerHTML = html;
+    setStatus(status, "", "");
+  }).catch(function(){
+    setStatus(status, "error", "財報資料處理時發生問題，所以沒有顯示數字。下一步：確認代號與網路後，再按一次「開始檢查」；若一直失敗，把代號告訴我，我來查。");
   }).then(function(){ btn.disabled = false; });
 }
 
@@ -911,6 +1257,7 @@ function switchTab(panelId){
   });
   if (panelId === "panel-futures" && !futLoaded) runFutures(currentFut, Number($("fut-range").value));
   if (panelId === "panel-watch" && !watchLoaded) renderWatch();
+  if (panelId === "panel-fin" && finLoadedFor !== $("fin-id").value.trim()) runFin($("fin-id").value.trim() || currentStock);
 }
 function selectFut(id){
   currentFut = id;
@@ -953,6 +1300,18 @@ $("fut-add").addEventListener("click", function(){
   var added = addWatch("futures", currentFut);
   setStatus($("fut-status"), "loading", added ? "已把 "+FUT[currentFut].name+" 加入自選清單（只存在這台瀏覽器）。" : FUT[currentFut].name+" 已經在自選清單裡了。");
   watchLoaded = false;
+});
+$("fin-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var id = $("fin-id").value.trim();
+  if (!id){ setStatus($("fin-status"), "error", "請先輸入股票代號，例如 2330。"); return; }
+  runFin(id);
+});
+document.querySelectorAll("[data-fin]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $("fin-id").value = b.getAttribute("data-fin");
+    runFin(b.getAttribute("data-fin"));
+  });
 });
 $("watch-refresh").addEventListener("click", renderWatch);
 var resizeTimer = null;
