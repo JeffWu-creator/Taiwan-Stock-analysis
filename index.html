@@ -125,6 +125,32 @@ th{color:var(--muted);font-weight:600}
 .steps .step b{display:block;margin-bottom:4px}
 .steps .step p{margin:0;font-size:.9rem;color:var(--muted)}
 footer{color:var(--muted);font-size:.88rem;margin-top:22px}
+.bt-form input[type="number"]{width:92px}
+.trade-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;
+  border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0;
+}
+.trade-row .f .k{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
+.trade-row .f .v{font-weight:700}
+.progress-wrap{display:none;margin:14px 0}
+.progress-wrap.show{display:block}
+.progress-track{height:14px;border-radius:999px;background:var(--chip);border:1px solid var(--line);overflow:hidden}
+.progress-bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .25s ease}
+@media (prefers-reduced-motion:reduce){.progress-bar{transition:none}}
+.progress-text{margin-top:6px;font-size:.92rem;color:var(--muted)}
+.screen-row{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.screen-row .head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.screen-row .name{font-weight:800;font-size:1.08rem}
+.screen-row .close{font-weight:800;font-size:1.08rem}
+.screen-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px 14px;margin-top:10px}
+.screen-grid .f .k{display:block;font-size:.8rem;color:var(--muted);font-weight:600}
+.screen-grid .f .v{font-weight:700;overflow-wrap:anywhere}
+.screen-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.screen-actions button{padding:8px 14px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700}
+.screen-actions button.secondary{background:var(--card);color:var(--accent)}
+.cond-list{margin:6px 0;padding-left:1.3em}
+.cond-list li{margin:4px 0}
+@media (max-width:560px){ .trade-row{grid-template-columns:1fr 1fr} }
 @media (max-width:560px){
   .headline .big{font-size:1.65rem}
   .controls input{width:120px}
@@ -136,16 +162,19 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
 <div class="wrap">
   <header class="top">
     <h1>台股趨勢分析工具</h1>
-    <p>輸入股票代號或選期貨，工具會抓公開資料、算均線、籌碼與財報指標，再用白話說明目前的狀態。</p>
+    <p>輸入股票代號或選期貨，工具會抓公開資料、算均線、籌碼、財報、估值與回測，再用白話說明目前的狀態；「選股篩選」分頁可以即時掃描成交金額前段股票，列出符合條件的候選名單。</p>
   </header>
 
-  <div class="disclaimer"><strong>先說清楚：</strong>這是歷史資料分析，幫助你看懂走勢與風險，<strong>不是買賣建議</strong>，也不預測明天漲跌。資料來源為 FinMind 公開資料，籌碼為盤後資料，財報為已公布的歷史季度資料。</div>
+  <div class="disclaimer"><strong>先說清楚：</strong>這是歷史資料分析，幫助你看懂走勢與風險，<strong>不是買賣建議</strong>，也不預測明天漲跌。資料來源為 FinMind 公開資料，籌碼為盤後資料，財報為已公布的歷史季度資料；估值頁的情境試算與 DCF 都建立在明示的假設上，假設改了答案就改，只看區間、不看單一數字；回測是把規則套到過去的歷史模擬，過去的結果不代表未來。</div>
 
   <nav class="tabs" role="tablist" aria-label="功能分頁">
     <button role="tab" id="tab-stock" aria-selected="true" data-panel="panel-stock">股票分析</button>
     <button role="tab" id="tab-futures" aria-selected="false" data-panel="panel-futures">期貨分析</button>
     <button role="tab" id="tab-watch" aria-selected="false" data-panel="panel-watch">自選清單</button>
     <button role="tab" id="tab-fin" aria-selected="false" data-panel="panel-fin">財報健康檢查</button>
+    <button role="tab" id="tab-val" aria-selected="false" data-panel="panel-val">估值分析</button>
+    <button role="tab" id="tab-bt" aria-selected="false" data-panel="panel-bt">策略回測</button>
+    <button role="tab" id="tab-screen" aria-selected="false" data-panel="panel-screen">選股篩選</button>
   </nav>
 
   <!-- 股票 -->
@@ -183,7 +212,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
     <div class="card">
       <h2>查台指期貨</h2>
       <p class="muted">三種期貨追蹤的都是台灣加權指數，差別只在契約大小：漲跌 1 點，一口的損益不同。</p>
-      <p class="small muted">期貨是追蹤指數的合約，沒有單一公司的財報，所以「財報健康檢查」不適用於期貨；想看公司體質，請到股票分析或財報分頁輸入股票代號。</p>
+      <p class="small muted">期貨是追蹤指數的合約，沒有單一公司的財報，所以「財報健康檢查」、「估值分析」與「策略回測」都不適用於期貨（期貨沒有 EPS、本益比或公司現金流，回測的成本與到期結算算法也完全不同）；想看公司體質與價格貴不貴，請到股票分析、財報或估值分頁輸入股票代號。</p>
       <div class="examples" id="fut-buttons">
         <button type="button" class="fut-btn" data-fut="TX" aria-pressed="true">TX 大台（每點 200 元）</button>
         <button type="button" class="fut-btn" data-fut="MTX" aria-pressed="false">MTX 小台（每點 50 元）</button>
@@ -220,7 +249,7 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
   <section class="panel" id="panel-fin" role="tabpanel" aria-labelledby="tab-fin">
     <div class="card">
       <h2>財報健康檢查</h2>
-      <p class="muted">看一家公司體質好不好：財務體質、獲利能力、ROE 拆解、現金流品質。數字來自公開財報（損益表、資產負債表、現金流量表與月營收），是歷史資料分析，不是買賣建議；本頁不做估值，也不給分數或評等。</p>
+      <p class="muted">看一家公司體質好不好：財務體質、獲利能力、ROE 拆解、現金流品質。數字來自公開財報（損益表、資產負債表、現金流量表與月營收），是歷史資料分析，不是買賣建議，也不給分數或評等。公司好不好看這一頁，價格貴不貴看「估值分析」分頁。</p>
       <form class="controls" id="fin-form">
         <label>股票代號
           <input id="fin-id" inputmode="numeric" autocomplete="off" value="2330" maxlength="10" aria-label="財報股票代號">
@@ -239,20 +268,150 @@ footer{color:var(--muted);font-size:.88rem;margin-top:22px}
     </div>
   </section>
 
+
+  <!-- 估值 -->
+  <section class="panel" id="panel-val" role="tabpanel" aria-labelledby="tab-val">
+    <div class="card">
+      <h2>估值分析</h2>
+      <p class="muted">財報健康檢查回答「這家公司好不好」，估值回答「現在這個價格貴不貴」——好公司也可能買太貴。這一頁看本益比 PE 與歷史區間、PEG（把成長速度算進 PE）、PE 情境試算，以及簡化 DCF 三情境。所有情境都標明假設，只給區間、不給單一「合理價」，更不是買賣建議。</p>
+      <form class="controls" id="val-form">
+        <label>股票代號
+          <input id="val-id" inputmode="numeric" autocomplete="off" value="2330" maxlength="10" aria-label="估值股票代號">
+        </label>
+        <button class="btn" type="submit" id="val-go">開始估值</button>
+      </form>
+      <div class="examples"><span>常用範例：</span>
+        <button type="button" data-val="2330">2330 台積電</button>
+        <button type="button" data-val="2317">2317 鴻海</button>
+        <button type="button" data-val="2454">2454 聯發科</button>
+        <button type="button" data-val="2412">2412 中華電</button>
+      </div>
+      <p class="small muted">估值只適用於一般公司股票。ETF 是基金（一籃子股票）、期貨是合約，都沒有單一公司的 EPS 與現金流，輸入後會顯示說明，不會硬湊數字。</p>
+      <div class="status" id="val-status" role="status"></div>
+      <div id="val-result"></div>
+    </div>
+  </section>
+
+  <!-- 回測 -->
+  <section class="panel" id="panel-bt" role="tabpanel" aria-labelledby="tab-bt">
+    <div class="card">
+      <h2>策略回測</h2>
+      <p class="muted">把買賣規則寫清楚，再用程式拿歷史資料逐日驗證：這套規則過去到底賺不賺錢、最大虧損有多深、和「買了放著」相比如何。回測是歷史模擬，不是買賣建議，過去的結果不代表未來。</p>
+      <p><strong>預設規則：</strong>進場＝快均線黃金交叉慢均線，且成交量大於 10 日均量；出場＝死亡交叉、或 RSI 大於 70 後收黑（收盤低於開盤）、或觸及停損、或觸及停利。訊號在收盤後才成立，所以一律<strong>隔一個交易日以收盤價執行</strong>，避免偷看未來。起始資金 100 萬元全倉進出（假設可買小數股，實際整股交易會有餘額），扣手續費買賣各 0.1425% 與賣出證交稅 0.3%。</p>
+      <form class="controls bt-form" id="bt-form">
+        <label>股票代號
+          <input id="bt-id" autocomplete="off" value="2330" maxlength="10" aria-label="回測股票代號">
+        </label>
+        <label>回測期間
+          <select id="bt-years" aria-label="回測期間">
+            <option value="1">近 1 年</option>
+            <option value="3" selected>近 3 年</option>
+            <option value="5">近 5 年</option>
+          </select>
+        </label>
+        <label>快均線（日）
+          <input id="bt-fast" type="number" value="5" min="2" max="60" step="1" aria-label="快均線天數">
+        </label>
+        <label>慢均線（日）
+          <input id="bt-slow" type="number" value="20" min="5" max="250" step="1" aria-label="慢均線天數">
+        </label>
+        <label>量能條件
+          <select id="bt-vol" aria-label="量能條件">
+            <option value="1" selected>使用（量&gt;10日均量）</option>
+            <option value="0">不使用</option>
+          </select>
+        </label>
+        <label>停損
+          <select id="bt-stop-on" aria-label="停損開關">
+            <option value="1" selected>使用</option>
+            <option value="0">關閉</option>
+          </select>
+        </label>
+        <label>停損幅度（%）
+          <input id="bt-stop" type="number" value="5" min="0.5" max="50" step="0.5" aria-label="停損幅度百分比">
+        </label>
+        <label>停利
+          <select id="bt-take-on" aria-label="停利開關">
+            <option value="1" selected>使用</option>
+            <option value="0">關閉</option>
+          </select>
+        </label>
+        <label>停利幅度（%）
+          <input id="bt-take" type="number" value="10" min="0.5" max="200" step="0.5" aria-label="停利幅度百分比">
+        </label>
+        <label>RSI 出場
+          <select id="bt-rsi" aria-label="RSI 出場開關">
+            <option value="1" selected>使用（RSI&gt;70 後收黑）</option>
+            <option value="0">關閉</option>
+          </select>
+        </label>
+        <button class="btn" type="submit" id="bt-go">開始回測</button>
+      </form>
+      <div class="examples"><span>常用範例：</span>
+        <button type="button" data-bt="2330">2330 台積電</button>
+        <button type="button" data-bt="0050">0050 元大台灣50</button>
+        <button type="button" data-bt="2317">2317 鴻海</button>
+        <button type="button" data-bt="2454">2454 聯發科</button>
+        <button type="button" data-bt="2412">2412 中華電</button>
+      </div>
+      <p class="small muted">回測只適用於股票與 ETF。期貨是合約、有到期結算與槓桿，進出場與成本算法完全不同，所以期貨不適用這一頁；想看期貨請到「期貨分析」分頁。</p>
+      <div class="disclaimer"><strong>資料警告：</strong>回測使用的是<strong>未還原價格</strong>。股票分割（例如 0050 曾經分割，價格直接變成約四分之一）或除權息會讓價格跳空，沒還原的資料會把跳空誤算成大漲大跌，扭曲回測結果；「買了放著」也未含股利。看到異常結果時，先懷疑資料，再懷疑策略。</div>
+      <div class="status" id="bt-status" role="status"></div>
+      <div id="bt-result"></div>
+    </div>
+  </section>
+
+  <!-- 選股篩選 -->
+  <section class="panel" id="panel-screen" role="tabpanel" aria-labelledby="tab-screen">
+    <div class="card">
+      <h2>選股篩選：即時掃描候選名單</h2>
+      <p class="muted">按下「開始篩選」後，工具會逐檔抓公開資料，用事先寫好的條件掃描股票池，把符合的標的列成<strong>候選名單</strong>。名單不是買進建議：符合條件只代表「現在長得像強勢股」，強勢不等於之後會漲，看到有興趣的，請先看它的財報健康檢查與估值再決定。</p>
+      <div class="disclaimer"><strong>篩選範圍先說清楚：</strong>這是即時篩選，範圍為成交金額前段股票、<strong>非全市場</strong>，上櫃股票未包含。股票池建立日期 2026-12-16，依證交所 2026-12-15 全市場成交資料，取成交金額前 80 名普通股（四碼代號、非 00 開頭的 ETF、股價 10 元以上）內嵌在頁面裡；股票池不會自動更新，熱門股換人時名單範圍也會跟著落後，這是單一 HTML 版的取捨。</div>
+      <h3>篩選條件（全部同時成立才入選）</h3>
+      <ul class="cond-list">
+        <li><strong>趨勢：</strong>收盤價站上 MA20，且 MA20 大於 MA60（偏多頭排列）。</li>
+        <li><strong>量能：</strong>成交量大於前 20 日平均量（量比大於 1），且當日成交金額至少 1 億元。成交金額以<strong>收盤價 × 成交量估算</strong>，和證交所實際成交金額會有小差異。</li>
+        <li><strong>籌碼：</strong>外資或投信近 5 個交易日合計買超（任一為正即可）。</li>
+        <li><strong>估值：</strong>PE 在近 3 年的百分位小於等於 90，也就是不在自己歷史最貴的 10% 區間。PE 缺失或小於等於 0（近四季虧損等）會排除並計數，不硬湊。</li>
+        <li><strong>排除：</strong>股價低於 10 元、單日漲跌超過 25% 的異常跳空（多半是分割或除權息的未還原價格落差）。</li>
+      </ul>
+      <p class="small muted">執行方式：先逐檔抓近 5 個月股價算均線與量能粗篩，通過才抓法人資料，再通過才抓近 3 年 PE，請求之間至少間隔 0.3 秒，避免撞到資料來源限流。掃完 80 檔通常需要約 30 秒到 1 分鐘，實際時間看網路與入圍檔數；過程中可以隨時取消。</p>
+      <div class="controls">
+        <button class="btn" type="button" id="screen-go">開始篩選</button>
+        <button class="btn secondary" type="button" id="screen-cancel" disabled>取消篩選</button>
+      </div>
+      <div class="progress-wrap" id="screen-progress" aria-live="polite">
+        <div class="progress-track"><div class="progress-bar" id="screen-bar"></div></div>
+        <div class="progress-text" id="screen-progress-text"></div>
+      </div>
+      <div class="status" id="screen-status" role="status"></div>
+      <div id="screen-result"></div>
+      <h3>篩選器的陷阱（上課重點）</h3>
+      <div class="interp">
+        <div class="box"><h4>候選不是建議</h4><p>篩選只負責把範圍縮小，買不買還是要看財報、估值與自己能承受的損失。條件是人事先寫的，寫得好不好，決定名單有沒有用。</p></div>
+        <div class="box"><h4>強勢不等於會漲</h4><p>多頭排列加量增加法人買超，描述的是「已經漲了一段、資金正在進來」。回測那一課學過：追強勢可能買在短線高點，之後回檔的風險要先想清楚。</p></div>
+        <div class="box"><h4>條件太嚴與太鬆</h4><p>條件越嚴名單越短、但可能錯過機會；條件太鬆名單一長串等於沒篩。名單是 0 檔或幾十檔，都先懷疑條件與當時市況，不要硬改條件湊名單。</p></div>
+        <div class="box"><h4>便宜要追問原因</h4><p>PE 百分位低只代表相對自己歷史不貴。低 PE 可能是股價跌，也可能是 EPS 站在高峰、市場預期之後下滑——價值陷阱檢查在估值分頁。</p></div>
+        <div class="box"><h4>範圍與資料限制</h4><p>只掃上市成交金額前 80 名，上櫃與冷門股不在範圍；股價未還原，分割或除權息的跳空會扭曲均線（異常跳空已排除，但除息的小落差還在）；法人與 PE 是盤後資料，日期會標在每檔下面。</p></div>
+        <div class="box"><h4>下一步查證</h4><p>點任一檔就跳到股票分析看趨勢與籌碼，再看財報健康檢查（公司好不好）與估值分析（價格貴不貴）。三關都過、風險想清楚，才輪到決定。</p></div>
+      </div>
+    </div>
+  </section>
+
   <div class="card">
     <h2>這個工具是怎麼運作的？</h2>
     <p class="muted">五個步驟，就是寫程式做投資工具的核心流程，你不用看懂程式碼，先懂流程就好。</p>
     <div class="steps">
       <div class="step"><b>1. 規格</b><p>先用中文講清楚：要回答什麼問題、看哪些數字、輸出什麼報告。</p></div>
-      <div class="step"><b>2. API 抓資料</b><p>程式向 FinMind 資料櫃檯要股價、期貨、籌碼與財報資料，不用自己一筆一筆抄。</p></div>
-      <div class="step"><b>3. 程式計算</b><p>均線、RSI、報酬率、法人買賣超、毛利率、ROE 與自由現金流都由程式算，數字可重現、可檢查。</p></div>
+      <div class="step"><b>2. API 抓資料</b><p>程式向 FinMind 資料櫃檯要股價、期貨、籌碼、財報與本益比資料，不用自己一筆一筆抄。</p></div>
+      <div class="step"><b>3. 程式計算</b><p>均線、RSI、報酬率、法人買賣超、毛利率、ROE、自由現金流、PE 百分位、PEG、DCF 情境、回測逐日模擬與選股篩選條件都由程式算，數字可重現、可檢查。</p></div>
       <div class="step"><b>4. 白話解讀</b><p>用固定規則把數字翻成中文，並引用實際數字，不讓解讀偷換概念。</p></div>
       <div class="step"><b>5. 風險提醒</b><p>標明資料日期與限制：指標描述現在的狀態，不是預測未來。</p></div>
     </div>
   </div>
 
   <footer>
-    <p>資料來源：FinMind 公開資料（股價、期貨日成交、三大法人買賣超、融資融券、期貨法人未平倉、損益表、資產負債表、現金流量表、月營收）。籌碼與融資融券為盤後資料，融資融券有時比股價晚一天；財報為已公布的歷史季度資料，月營收通常比財報新，頁面會標明各自的資料期間。本工具只做歷史分析，不是買賣建議，也不做估值。</p>
+    <p>資料來源：FinMind 公開資料（股價、期貨日成交、三大法人買賣超、融資融券、期貨法人未平倉、損益表、資產負債表、現金流量表、月營收、本益比／股價淨值比／殖利率）。籌碼與融資融券為盤後資料，融資融券有時比股價晚一天；財報為已公布的歷史季度資料，月營收通常比財報新，頁面會標明各自的資料期間。估值的 PE 情境與 DCF 是假設試算（假設全寫在頁面上），不是預測；回測使用未還原股價逐日模擬，分割與除權息的跳空會扭曲結果，「買了放著」未含股利。選股篩選即時掃描內嵌的成交金額前 80 名股票池（建立日期 2026-12-16、依證交所 2026-12-15 成交資料，非全市場、上櫃未包含），成交金額以收盤價乘成交量估算，候選名單不是買進建議。本工具只做歷史分析、情境試算、歷史模擬與條件篩選，不是買賣建議。</p>
   </footer>
 </div>
 
@@ -639,6 +798,8 @@ function runStock(id, months){
   var status = $("stock-status"), result = $("stock-result"), btn = $("stock-go");
   currentStock = id;
   if ($("fin-id") && $("fin-id").value.trim() !== id){ $("fin-id").value = id; finLoadedFor = null; }
+  if ($("val-id") && $("val-id").value.trim() !== id){ $("val-id").value = id; valLoadedFor = null; }
+  if ($("bt-id") && $("bt-id").value.trim() !== id){ $("bt-id").value = id; btLoadedFor = null; }
   setStatus(status, "loading", "正在抓取 "+id+" 的股價與籌碼資料…");
   btn.disabled = true;
   fetchData("TaiwanStockPrice", id, startDate(months, 100)).then(function(rows){
@@ -662,9 +823,11 @@ function runStock(id, months){
       html += interpBox("量能", volumeText(a));
       html += interpBox("籌碼", chipStockText(chipOut.summary));
       html += interpBox("風險", riskText(a));
-      html += interpBox("需要再查證", "價格與籌碼只是一部分。還要查：公司最近營收與財報（可按下方按鈕看這檔的財報健康檢查）、產業景氣、有沒有重大訊息、以及你自己的資金期限與能承受的損失。");
+      html += interpBox("需要再查證", "價格與籌碼只是一部分。還要查：公司最近營收與財報（可按下方按鈕看這檔的財報健康檢查）、現在價格貴不貴（估值分析）、產業景氣、有沒有重大訊息、以及你自己的資金期限與能承受的損失。");
       html += '</div>';
-      html += '<p style="margin-top:12px"><button type="button" class="btn secondary" id="stock-to-fin">看股票 '+esc(id)+' 的財報健康檢查</button></p>';
+      html += '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn secondary" id="stock-to-fin">看股票 '+esc(id)+' 的財報健康檢查</button>'+
+        '<button type="button" class="btn secondary" id="stock-to-val">看股票 '+esc(id)+' 的估值分析</button>'+
+        '<button type="button" class="btn secondary" id="stock-to-bt">回測股票 '+esc(id)+' 的均線策略</button></p>';
       html += dailyTable(a, "元", "成交量（股）");
       result.innerHTML = html;
       setStatus(status, "", "");
@@ -675,6 +838,20 @@ function runStock(id, months){
         switchTab("panel-fin");
         $("fin-id").value = id;
         runFin(id);
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
+      var toVal = $("stock-to-val");
+      if (toVal) toVal.addEventListener("click", function(){
+        switchTab("panel-val");
+        $("val-id").value = id;
+        runVal(id);
+        window.scrollTo({top:0, behavior:"smooth"});
+      });
+      var toBt = $("stock-to-bt");
+      if (toBt) toBt.addEventListener("click", function(){
+        switchTab("panel-bt");
+        $("bt-id").value = id;
+        runBt(id);
         window.scrollTo({top:0, behavior:"smooth"});
       });
       var chipCanvas = result.querySelector("canvas.chip-chart");
@@ -985,7 +1162,7 @@ function runFin(id){
     html += '<p class="muted">財報期間：最新一季為 <strong>'+quarterLabel(latestDate)+'</strong>（'+latestDate+'）'+
       (balDate && balDate !== latestDate ? '，資產負債表為 '+quarterLabel(balDate)+'（'+balDate+'）' : '')+
       (mrLatest ? '；最新月營收為 '+mrLatest.revenue_year+' 年 '+mrLatest.revenue_month+' 月' : '；月營收資料暫缺')+
-      '。以下都是已公布的歷史數字，描述公司過去的體質，不是買賣建議，也不含估值（股價貴不貴要另外看）。</p>';
+      '。以下都是已公布的歷史數字，描述公司過去的體質，不是買賣建議；股價貴不貴，請到「估值分析」分頁看同一檔股票。</p>';
 
     /* 1 財務體質 */
     html += '<h3>1. 財務體質：負債重不重、短期還不還得出來</h3><div class="grid">';
@@ -1119,13 +1296,814 @@ function runFin(id){
       }).join("") + '</div>';
       html += '<p class="small muted">提醒是「要去查證」，不是「公司出事了」。例如存貨大增可能是接了大單提前備貨，查完原因再下結論。</p>';
     }
-    html += '<div class="disclaimer"><strong>再提醒一次：</strong>財報是歷史資料，公司體質好不代表股價便宜，也不代表未來繼續成長。本頁不做估值、不是買賣建議；做決定前請把財報、價格走勢、籌碼與你能承受的損失一起看。</div>';
+    html += '<div class="disclaimer"><strong>再提醒一次：</strong>財報是歷史資料，公司體質好不代表股價便宜，也不代表未來繼續成長。本頁不是買賣建議；做決定前請把財報、估值、價格走勢、籌碼與你能承受的損失一起看。</div>';
 
     result.innerHTML = html;
     setStatus(status, "", "");
   }).catch(function(){
     setStatus(status, "error", "財報資料處理時發生問題，所以沒有顯示數字。下一步：確認代號與網路後，再按一次「開始檢查」；若一直失敗，把代號告訴我，我來查。");
   }).then(function(){ btn.disabled = false; });
+}
+
+/* ---------- 估值分析 ---------- */
+var valLoadedFor = null;
+function medianOf(sorted){
+  var n = sorted.length;
+  if (!n) return null;
+  return n % 2 ? sorted[(n-1)/2] : (sorted[n/2-1] + sorted[n/2]) / 2;
+}
+/* PE 歷史區間：以最新資料日往前推的日曆年為窗，百分位＝窗內 PE 不高於目前的天數比例 */
+function peWindow(rows, latestDate, years){
+  var cutoff = new Date(latestDate + "T00:00:00");
+  cutoff.setFullYear(cutoff.getFullYear() - years);
+  var vals = rows.filter(function(r){
+    return r.PER > 0 && new Date(r.date + "T00:00:00") > cutoff;
+  }).map(function(r){ return r.PER; }).sort(function(a,b){ return a-b; });
+  if (!vals.length) return null;
+  var cur = rows[rows.length-1].PER;
+  var below = vals.filter(function(v){ return v <= cur; }).length;
+  return {n: vals.length, median: medianOf(vals), min: vals[0], max: vals[vals.length-1],
+          percentile: cur > 0 ? below / vals.length * 100 : null};
+}
+/* 簡化 DCF（教育用途）：每股自由現金流 f0，未來 5 年以 g 成長、折現率 r、之後永續成長 tg */
+function dcfPerShare(f0, g, r, tg){
+  var pv = 0, f = f0;
+  for (var t=1;t<=5;t++){ f = f0 * Math.pow(1+g, t); pv += f / Math.pow(1+r, t); }
+  pv += (f * (1+tg) / (r - tg)) / Math.pow(1+r, 5);
+  return pv;
+}
+function runVal(id){
+  var status = $("val-status"), result = $("val-result"), btn = $("val-go");
+  valLoadedFor = id;
+  setStatus(status, "loading", "正在抓取 "+id+" 的本益比、股價、EPS 與現金流資料…");
+  btn.disabled = true;
+  Promise.all([
+    finFetch("TaiwanStockPER", id, startDate(38, 0)),
+    finFetch("TaiwanStockPrice", id, startDate(1, 15)),
+    finFetch("TaiwanStockFinancialStatements", id, startDate(30, 0)),
+    finFetch("TaiwanStockCashFlowsStatement", id, startDate(30, 0))
+  ]).then(function(res){
+    var perRes = res[0], priceRes = res[1], incRes = res[2], cfRes = res[3];
+    if (!perRes.ok && !priceRes.ok && !incRes.ok && !cfRes.ok){
+      setStatus(status, "error", "目前連不上資料來源，所以沒有顯示任何估值數字——寧可空白，也不拿假資料充數。下一步：確認網路連線後，過幾分鐘再按一次「開始估值」。");
+      result.innerHTML = "";
+      return;
+    }
+    var perRows = (perRes.rows || []).filter(function(r){ return r.date; })
+      .sort(function(x,y){ return x.date < y.date ? -1 : 1; });
+    var inc = pivotFin(incRes.rows);
+    var epsDates = Object.keys(inc).filter(function(d){
+      return pickFin(inc[d], ["EPS"]) !== null;
+    }).sort();
+    if (!perRows.length && !epsDates.length){
+      setStatus(status, "error", "查不到代號「"+id+"」的本益比與 EPS 資料。ETF 是基金（一籃子股票）、期貨是合約，都沒有單一公司的 EPS 與現金流，所以不適用估值分析；若是一般公司股票，請確認代號是否正確（例如 2330、2317）再按一次「開始估值」。");
+      result.innerHTML = "";
+      return;
+    }
+    var priceRows = normalizeStock(priceRes.rows || []);
+    var price = priceRows.length ? priceRows[priceRows.length-1].close : null;
+    var priceDate = priceRows.length ? priceRows[priceRows.length-1].date : null;
+    var perLatest = perRows.length ? perRows[perRows.length-1] : null;
+    var pe = perLatest && perLatest.PER > 0 ? perLatest.PER : null;
+    var pb = perLatest && perLatest.PBR > 0 ? perLatest.PBR : null;
+    var yld = perLatest && isFinite(perLatest.dividend_yield) ? perLatest.dividend_yield : null;
+    var win1 = perRows.length ? peWindow(perRows, perLatest.date, 1) : null;
+    var win3 = perRows.length ? peWindow(perRows, perLatest.date, 3) : null;
+
+    var NET = ["IncomeAfterTaxes","NetIncome","IncomeFromContinuingOperations"];
+    function sumEps(dates){
+      if (!dates || dates.length < 4) return null;
+      var s = 0;
+      for (var i=0;i<dates.length;i++) s += pickFin(inc[dates[i]], ["EPS"]);
+      return s;
+    }
+    var ttmEps = epsDates.length >= 4 ? sumEps(epsDates.slice(-4)) : null;
+    var priorEps = epsDates.length >= 8 ? sumEps(epsDates.slice(-8,-4)) : null;
+    var epsGrowth = (ttmEps !== null && priorEps !== null && priorEps > 0)
+      ? (ttmEps / priorEps - 1) * 100 : null;
+    var peg = (pe !== null && epsGrowth !== null && epsGrowth > 0) ? pe / epsGrowth : null;
+    var ttmNet = null;
+    if (epsDates.length >= 4){
+      var sNet = 0, okNet = true;
+      epsDates.slice(-4).forEach(function(d){
+        var v = pickFin(inc[d], NET);
+        if (v === null) okNet = false; else sNet += v;
+      });
+      if (okNet) ttmNet = sNet;
+    }
+    /* 股數推估：近四季淨利 ÷ 近四季 EPS（加權平均股數的近似，頁面會註明） */
+    var shares = (ttmNet !== null && ttmEps !== null && ttmEps > 0 && ttmNet > 0)
+      ? ttmNet / ttmEps : null;
+
+    /* 近四季自由現金流：現金流量表是年初累計（YTD），TTM ＝ 今年累計 ＋ 去年全年 − 去年同期累計 */
+    var cf = pivotFin(cfRes.rows);
+    function fcfYtd(date){
+      if (!date || !cf[date]) return null;
+      var ocf = pickFin(cf[date], ["CashFlowsFromOperatingActivities","NetCashInflowFromOperatingActivities"]);
+      var cap = pickFin(cf[date], ["PropertyAndPlantAndEquipment","PaymentsForPropertyPlantAndEquipment","AcquisitionOfPropertyPlantAndEquipment","PurchaseOfPropertyPlantAndEquipment"]);
+      if (ocf === null || cap === null) return null;
+      return ocf - Math.abs(cap);
+    }
+    var cfDates = Object.keys(cf).filter(function(d){ return fcfYtd(d) !== null; }).sort();
+    var cfDate = cfDates.length ? cfDates[cfDates.length-1] : null;
+    var ttmFcf = null;
+    if (cfDate){
+      if (cfDate.slice(5,7) === "12"){
+        ttmFcf = fcfYtd(cfDate);
+      } else {
+        var y = Number(cfDate.slice(0,4));
+        var priorFull = fcfYtd((y-1) + "-12-31");
+        var priorSame = fcfYtd((y-1) + cfDate.slice(4));
+        if (priorFull !== null && priorSame !== null)
+          ttmFcf = fcfYtd(cfDate) + priorFull - priorSame;
+      }
+    }
+    var fcfPerShare = (ttmFcf !== null && shares) ? ttmFcf / shares : null;
+
+    var html = '<h3 style="margin-top:16px">股票 '+esc(id)+' 估值分析</h3>';
+    html += '<p class="muted">目前股價 '+(price === null ? "暫缺" : "<strong>"+fmt(price, price<100?2:0)+" 元</strong>（"+priceDate+" 收盤）")+
+      (perLatest ? '；本益比資料日期 '+perLatest.date : '')+
+      (epsDates.length ? '；EPS 最新一季為 '+quarterLabel(epsDates[epsDates.length-1]) : '')+
+      '。估值回答的是「價格貴不貴」，不是「公司好不好」，更不是買賣建議。</p>';
+
+    /* 1 PE / PB / 殖利率與歷史區間 */
+    html += '<h3>1. 本益比 PE：市場願意為每一元獲利付多少錢</h3><div class="grid">';
+    html += statCard("目前 PE", pe === null ? "不適用" : fmt(pe,2)+" 倍",
+      perLatest ? perLatest.date : "",
+      "股價 ÷ 近四季 EPS。PE 20 倍的白話是：市場用約 20 年的目前獲利來定價。但 PE 不能只看絕對數字，要和自己歷史比（見下方區間），也要先確認 EPS 不是站在高峰。近四季虧損或 EPS 小於等於 0 時，PE 沒有意義，會顯示不適用。");
+    html += statCard("股價淨值比 PB", pb === null ? "—" : fmt(pb,2)+" 倍", "",
+      "股價 ÷ 每股淨值（帳面價值）。靠技術與獲利賺錢的公司 PB 本來就高，參考價值比 PE 低；PB 比較適合銀行、資產型這類帳面價值重要的公司。");
+    html += statCard("殖利率", yld === null ? "—" : fmt(yld,2)+"%", "",
+      "近一年現金股利 ÷ 股價。殖利率低代表靠配息回收很慢，買它主要期待的是成長；殖利率高也要查股利是不是來自一次性處分、能不能持續。");
+    html += statCard("近四季 EPS（TTM）", ttmEps === null ? "—" : fmt(ttmEps,2)+" 元",
+      priorEps === null ? "" : "前四季合計 "+fmt(priorEps,2)+" 元",
+      "最近四個季度 EPS 加總，避開單季季節性，代表一整年的賺錢能力。PE、PEG 與情境試算都以它為基礎。");
+    html += '</div>';
+    if (win1 || win3){
+      function winRow(label, w){
+        if (!w) return '<tr><td>'+label+'</td><td colspan="4">資料不足</td></tr>';
+        return '<tr><td>'+label+'（'+w.n+' 個交易日）</td><td>'+fmt(w.median,1)+' 倍</td><td>'+
+          fmt(w.min,1)+' – '+fmt(w.max,1)+' 倍</td><td>'+
+          (w.percentile === null ? "—" : "約第 "+fmt(w.percentile,1)+" 百分位")+'</td></tr>';
+      }
+      html += '<div class="table-scroll"><table><thead><tr><th>PE 歷史區間</th><th>中位數</th><th>最低 – 最高</th><th>目前位置</th></tr></thead><tbody>';
+      html += winRow("近 1 年", win1) + winRow("近 3 年", win3);
+      html += '</tbody></table></div>';
+      html += '<p class="small muted">百分位的白話：目前 PE 在這段期間裡排第幾低。例如第 10 百分位，代表這段期間約只有 10% 的日子 PE 比現在更低——相對自己歷史偏便宜，但便宜的原因要追問（見下方價值陷阱提醒）。</p>';
+    } else {
+      html += '<p class="muted">本益比歷史資料目前抓不到或不足，無法計算歷史區間與百分位，其他估值項目不受影響。</p>';
+    }
+
+    /* 2 PEG */
+    html += '<h3>2. PEG：把成長速度算進 PE</h3>';
+    if (epsGrowth === null){
+      html += '<p class="muted">EPS 歷史不足 8 季，算不出可靠的成長率，所以 PEG 不顯示。</p>';
+    } else if (epsGrowth <= 0){
+      html += '<p>近四季 EPS 成長率為 <span class="'+cls(epsGrowth)+'">'+pct(epsGrowth)+'</span>（近四季 '+fmt(ttmEps,2)+' 元 vs 前四季 '+fmt(priorEps,2)+' 元），成長率小於等於 0 時 PEG 沒有意義，顯示<strong>不適用</strong>。這時估值要回到 PE 歷史區間、殖利率與現金流，不要硬套成長股公式。</p>';
+    } else {
+      html += '<div class="grid">';
+      html += statCard("EPS 成長率（近四季 vs 前四季）", pct(epsGrowth),
+        fmt(priorEps,2)+" 元 → "+fmt(ttmEps,2)+" 元",
+        "用過去一年的實際成長當分母。注意：這是已經發生的成長，未來能不能維持才是估值的關鍵問題。");
+      html += statCard("PEG", peg === null ? "—" : fmt(peg,2), "PE ÷ EPS 成長率（%）",
+        "經驗法則：小於 1 代表股價相對成長速度偏便宜、1 到 2 合理、大於 2 偏貴。但分母是成長率預測，預測錯了 PEG 就跟著錯，所以它只能提出問題，不能給答案。");
+      html += '</div>';
+      if (pe !== null){
+        html += '<p class="small muted">同一檔股票、同一個股價，結論完全取決於你對未來成長的假設：</p>';
+        html += '<div class="table-scroll"><table><thead><tr><th>假設未來 EPS 成長率</th><th>PEG</th><th>粗略解讀</th></tr></thead><tbody>';
+        [10,20,30].forEach(function(g){
+          var v = pe / g;
+          html += '<tr><td>'+g+'%</td><td>'+fmt(v,2)+'</td><td>'+(v<1?"相對成長偏便宜":v<=2?"大致合理":"相對成長偏貴")+'</td></tr>';
+        });
+        html += '<tr><td>用過去實際成長 '+fmt(epsGrowth,1)+'%</td><td>'+fmt(peg,2)+'</td><td>過去式，未來未必維持</td></tr>';
+        html += '</tbody></table></div>';
+      }
+    }
+
+    /* 3 PE 情境試算 */
+    html += '<h3>3. PE 情境試算：你願意用幾倍獲利買</h3>';
+    if (ttmEps === null || ttmEps <= 0){
+      html += '<p class="muted">近四季 EPS 小於等於 0 或資料不足，PE 情境試算不適用——虧損公司的估值不能用獲利倍數硬算。</p>';
+    } else {
+      html += '<p class="small muted">用近四季 EPS '+fmt(ttmEps,2)+' 元乘上不同 PE 倍數，得到不同價格。估值不是算出「正確價格」，而是問自己：我願意用幾倍獲利買這家公司？答案取決於你認為它未來成長多快、風險多高。EPS 本身也會變：EPS 成長 20%，同樣倍數價格就高 20%。</p>';
+      html += '<div class="table-scroll"><table><thead><tr><th>PE 倍數</th><th>對應價格</th><th>與目前股價比較</th></tr></thead><tbody>';
+      [10,15,20,25,30].forEach(function(m){
+        var p = ttmEps * m;
+        var diff = price ? (p/price-1)*100 : null;
+        var mark = (pe !== null && Math.abs(m-pe) <= 2.5) ? '　← 目前約在這附近' : '';
+        html += '<tr><td>'+m+' 倍</td><td>'+fmt(p, p<100?2:0)+' 元</td><td class="'+cls(diff)+'">'+
+          (diff === null ? "—" : pct(diff))+mark+'</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      if (price !== null && pe !== null)
+        html += '<p>目前股價 '+fmt(price, price<100?2:0)+' 元，差不多就是市場用 <strong>'+fmt(pe,1)+' 倍</strong>在定價。</p>';
+    }
+
+    /* 4 簡化 DCF */
+    html += '<h3>4. 簡化 DCF：把未來現金流折回今天（教育用途）</h3>';
+    html += '<p class="small muted">假設全揭露：起點是近四季自由現金流（營運現金流 − 資本支出，現金流量表為年初累計，已換算成近四季）'+
+      (ttmFcf === null ? '' : '，本檔為 <strong>'+fmtYi(ttmFcf)+'</strong>')+
+      (fcfPerShare === null ? '' : '，每股約 '+fmt(fcfPerShare,1)+' 元（股數以近四季淨利 ÷ 近四季 EPS 推估，約 '+fmt(shares/1e8,1)+' 億股，是近似值）')+
+      '；未來 5 年自由現金流成長率分保守 5%／基準 10%／樂觀 15%，折現率固定 10%，5 年後永續成長 2.5%。這是課程用的簡化模型，沒有算淨現金、少數股權等細項。</p>';
+    if (fcfPerShare === null || fcfPerShare <= 0){
+      html += '<p>'+(ttmFcf !== null && ttmFcf <= 0
+        ? '近四季自由現金流為負（'+fmtYi(ttmFcf)+'），DCF <strong>不適用</strong>：公司目前賺的現金不夠支應資本支出，可能是大舉擴產投資期，也可能是本業燒錢，要先去財報頁查原因，不能用 DCF 硬算出一個價值。'
+        : '自由現金流或股數資料不足，DCF 不顯示，不拿假設湊數字。')+'</p>';
+    } else {
+      var scenarios = [["保守",0.05],["基準",0.10],["樂觀",0.15]].map(function(sc){
+        return {name: sc[0], g: sc[1], v: dcfPerShare(fcfPerShare, sc[1], 0.10, 0.025)};
+      });
+      html += '<div class="table-scroll"><table><thead><tr><th>情境（5 年成長率）</th><th>每股價值</th><th>與目前股價比較</th></tr></thead><tbody>';
+      scenarios.forEach(function(sc){
+        var diff = price ? (sc.v/price-1)*100 : null;
+        html += '<tr><td>'+sc.name+'（'+fmt(sc.g*100,0)+'%）</td><td>'+fmt(sc.v, sc.v<100?1:0)+' 元</td><td class="'+cls(diff)+'">'+(diff===null?"—":pct(diff))+'</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      html += '<p class="small muted">敏感度表：每股價值（元）。只改折現率或成長率假設，答案就差一大截——這正是 DCF 的重點。</p>';
+      html += '<div class="table-scroll"><table><thead><tr><th>折現率 \\ 成長率</th><th>5%</th><th>10%</th><th>15%</th></tr></thead><tbody>';
+      [0.08,0.10,0.12].forEach(function(r){
+        html += '<tr><td>'+fmt(r*100,0)+'%</td>'+[0.05,0.10,0.15].map(function(g){
+          return '<td>'+fmt(dcfPerShare(fcfPerShare, g, r, 0.025))+'</td>';
+        }).join("")+'</tr>';
+      });
+      html += '</tbody></table></div>';
+      html += '<div class="disclaimer"><strong>DCF 警告：</strong>它對假設極敏感，成長率多估一點、折現率少估一點，算出的價值就膨脹很多。正確用法是看三情境的<strong>區間</strong>落在股價的什麼位置，不是相信單一數字；誰拿 DCF 算出精確到小數點的「合理價」，誰就是在騙你。</div>';
+    }
+
+    /* 解讀 */
+    var peText;
+    if (pe === null){
+      peText = "目前 PE 不適用（近四季虧損或資料不足），歷史區間比較失去意義，估值要改看 PB、殖利率與現金流，並先查虧損是一次性還是本業問題。";
+    } else if (win1 && win1.percentile !== null){
+      peText = "目前 PE "+fmt(pe,1)+" 倍，近 1 年中位數 "+fmt(win1.median,1)+" 倍、目前約第 "+fmt(win1.percentile,1)+" 百分位"+
+        (win3 && win3.percentile !== null ? "；近 3 年中位數 "+fmt(win3.median,1)+" 倍、約第 "+fmt(win3.percentile,1)+" 百分位" : "")+"。"+
+        (win1.percentile <= 20
+          ? "相對自己歷史偏便宜——但低 PE 是提出問題，不是給答案：PE 變低可能是股價跌，也可能是 EPS 衝到高峰、市場預期之後會降。"
+          : win1.percentile >= 80
+          ? "相對自己歷史偏貴，代表市場給了很高的成長期待，期待落空時修正也會比較大，要確認成長證據夠不夠強。"
+          : "位置在歷史中間一帶，沒有明顯便宜或昂貴的訊號，要靠成長與現金流證據判斷。");
+    } else {
+      peText = "目前 PE "+fmt(pe,1)+" 倍，但歷史區間資料不足，無法判斷相對自己歷史是便宜還是貴，單看絕對數字結論有限。";
+    }
+    var pegText = (peg === null)
+      ? "PEG 目前不適用或資料不足。沒有成長率可信的估計時，不要硬算 PEG；先用月營收與財報確認成長方向。"
+      : "用過去成長率 "+fmt(epsGrowth,1)+"% 算的 PEG 約 "+fmt(peg,2)+"，看起來"+(peg<1?"很便宜":peg<=2?"大致合理":"偏貴")+
+        "。但分母是過去式：成長降到 20% 時 PEG 變 "+fmt(pe/20,2)+"、降到 10% 時變 "+fmt(pe/10,2)+"。成長率能不能維持，要先打問號，再用月營收追蹤。";
+    var dcfText;
+    if (fcfPerShare === null || fcfPerShare <= 0){
+      dcfText = "DCF 這次不適用（自由現金流為負或資料不足），估值先靠 PE 區間與 PEG 情境，並去財報頁查現金流為什麼跟不上。";
+    } else if (price === null){
+      dcfText = "DCF 三情境區間已算出，但目前股價資料暫缺，無法比較落點；等股價資料恢復再看。";
+    } else {
+      var lo = dcfPerShare(fcfPerShare, 0.05, 0.10, 0.025);
+      var hi = dcfPerShare(fcfPerShare, 0.15, 0.10, 0.025);
+      dcfText = "DCF 三情境區間約 "+fmt(lo)+" – "+fmt(hi)+" 元，目前股價 "+fmt(price, price<100?2:0)+" 元"+
+        (price > hi ? "高於樂觀情境，代表市場預期的成長比 15% 還高、或用的折現率比 10% 還低；這不代表一定要賣，但代表價格已經把很多好消息算進去了，容錯空間小。"
+         : price < lo ? "低於保守情境，代表市場預期比保守假設還悲觀；要查是市場看錯，還是公司有我們沒看到的風險，不要直接當便宜。"
+         : "落在三情境區間內，代表價格和這組假設大致相容；結論完全取決於你信哪個成長假設。")+
+        "記得看敏感度表：假設改一點，區間就整段移動。";
+    }
+    html += '<h3>白話解讀</h3><div class="interp">';
+    html += interpBox("PE 歷史位置", peText);
+    html += interpBox("PEG 與成長假設", pegText);
+    html += interpBox("DCF 區間", dcfText);
+    html += interpBox("價值陷阱檢查（便宜先打問號）",
+      "看到低 PE、低 PEG，先追問四件事：① EPS 是不是站在高峰、明年會不會下滑？② 月營收還在成長嗎？③ 存貨與應收帳款有沒有異常大增？④ 法人籌碼與股價趨勢在說什麼？這四個問題，財報健康檢查與股票分析的籌碼區塊剛好都能回答——便宜是比較出來的，而且要先確認獲利不會消失。");
+    html += '</div>';
+    html += '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">'+
+      '<button type="button" class="btn secondary" id="val-to-fin">看股票 '+esc(id)+' 的財報健康檢查</button>'+
+      '<button type="button" class="btn secondary" id="val-to-stock">看股票 '+esc(id)+' 的趨勢與籌碼</button></p>';
+    html += '<div class="disclaimer"><strong>再提醒一次：</strong>估值是情境試算，不是預測，更不是買賣建議。好公司可能買太貴，便宜的也可能是價值陷阱；做決定前請把估值、財報、趨勢、籌碼與你能承受的損失一起看。</div>';
+
+    result.innerHTML = html;
+    setStatus(status, "", "");
+    var toFin = $("val-to-fin");
+    if (toFin) toFin.addEventListener("click", function(){
+      switchTab("panel-fin");
+      $("fin-id").value = id;
+      runFin(id);
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+    var toStock = $("val-to-stock");
+    if (toStock) toStock.addEventListener("click", function(){
+      switchTab("panel-stock");
+      $("stock-id").value = id;
+      runStock(id, Number($("stock-range").value));
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  }).catch(function(){
+    setStatus(status, "error", "估值資料處理時發生問題，所以沒有顯示數字。下一步：確認代號與網路後，再按一次「開始估值」；若一直失敗，把代號告訴我，我來查。");
+  }).then(function(){ btn.disabled = false; });
+}
+
+/* ---------- 策略回測（股票／ETF 專用，期貨不適用） ---------- */
+var btLoadedFor = null;
+var btChartCache = new WeakMap();
+/* 勝率顯示：75% 不寫 75.0%，37.5% 保留一位小數 */
+function btRate(v){ return v===null ? "—" : fmt(v,1).replace(/\.0$/,"")+"%"; }
+/* 回測 RSI：近 14 日平均漲幅與平均跌幅之比（與上課驗證的算法一致） */
+function btRsiSeries(closes){
+  var period = 14, out = new Array(closes.length).fill(null);
+  for (var i=period;i<closes.length;i++){
+    var gain = 0, loss = 0;
+    for (var j=i-period+1;j<=i;j++){
+      var d = closes[j]-closes[j-1];
+      gain += Math.max(d,0); loss += Math.max(-d,0);
+    }
+    gain /= period; loss /= period;
+    out[i] = loss === 0 ? 100 : 100 - 100/(1 + gain/loss);
+  }
+  return out;
+}
+/* rows: normalizeStock 後的 [{date,open,high,low,close,volume}]，startIdx 為回測起算日索引（之前是暖身資料）
+   p: {fast, slow, useVolume, stopPct(null=關閉), takePct(null=關閉), useRsi}
+   訊號隔一交易日收盤執行；買賣手續費各 0.1425%，賣出另扣證交稅 0.3%；起始 100 萬全倉、小數股 */
+function computeBacktest(rows, startIdx, p){
+  var closes = rows.map(function(r){return r.close;});
+  var vols = rows.map(function(r){return r.volume||0;});
+  var maFast = movingAvg(closes, p.fast), maSlow = movingAvg(closes, p.slow);
+  var volMa10 = movingAvg(vols, 10), rsi = btRsiSeries(closes);
+  var FEE = 0.001425, TAX = 0.003, START = 1000000;
+  var cash = START, shares = 0, entryPrice = null, entryDate = null, pending = null;
+  var trades = [], equity = [], holdingDays = 0;
+  var baseClose = rows[startIdx].close;
+  for (var i=0;i<rows.length;i++){
+    var r = rows[i];
+    if (pending && i > pending.signalIdx){
+      if (pending.action === "buy" && shares === 0){
+        shares = cash / (r.close * (1+FEE));
+        entryPrice = r.close; entryDate = r.date; cash = 0;
+      } else if (pending.action === "sell" && shares > 0){
+        var proceeds = shares * r.close * (1-FEE-TAX);
+        var cost = shares * entryPrice * (1+FEE);
+        var netPct = (proceeds/cost-1)*100;
+        trades.push({
+          entryDate: entryDate, entryPrice: entryPrice,
+          exitDate: r.date, exitPrice: r.close, reason: pending.reason,
+          grossPct: (r.close/entryPrice-1)*100,
+          netPct: netPct, netPnl: proceeds-cost,
+          win: r.close > entryPrice,
+          netWin: netPct > 0
+        });
+        cash = proceeds; shares = 0; entryPrice = null; entryDate = null;
+      }
+      pending = null;
+    }
+    if (i >= startIdx){
+      equity.push({date: r.date, strategy: cash + shares*r.close,
+                   buyHold: START * r.close / baseClose});
+      if (shares > 0) holdingDays++;
+    }
+    if (i < startIdx || pending) continue;
+    if (maFast[i] === null || maSlow[i] === null || maFast[i-1] === null || maSlow[i-1] === null) continue;
+    var golden = maFast[i-1] <= maSlow[i-1] && maFast[i] > maSlow[i];
+    var death = maFast[i-1] >= maSlow[i-1] && maFast[i] < maSlow[i];
+    if (shares === 0){
+      if (golden && (!p.useVolume || (volMa10[i] !== null && vols[i] > volMa10[i])))
+        pending = {action:"buy", reason:"黃金交叉", signalIdx:i};
+    } else {
+      var ret = r.close/entryPrice - 1, reason = null;
+      if (p.stopPct !== null && ret <= -p.stopPct/100) reason = "停損";
+      else if (p.takePct !== null && ret >= p.takePct/100) reason = "停利";
+      else if (death) reason = "死亡交叉";
+      else if (p.useRsi && rsi[i] !== null && rsi[i] > 70 && r.close < r.open) reason = "RSI>70 後收黑";
+      if (reason) pending = {action:"sell", reason:reason, signalIdx:i};
+    }
+  }
+  var lastClose = closes[closes.length-1];
+  var finalAssets = cash + shares*lastClose;
+  var peak = -Infinity, peakDate = null, mdd = 0, mddPeakDate = null, mddTroughDate = null;
+  equity.forEach(function(e){
+    if (e.strategy > peak){ peak = e.strategy; peakDate = e.date; }
+    var dd = peak > 0 ? e.strategy/peak - 1 : 0;
+    if (dd < mdd){ mdd = dd; mddPeakDate = peakDate; mddTroughDate = e.date; }
+  });
+  var wins = trades.filter(function(t){return t.win;}).length;
+  var netWins = trades.filter(function(t){return t.netWin;}).length;
+  var jumps = [];
+  for (var k=Math.max(1,startIdx);k<rows.length;k++){
+    var chg = closes[k]/closes[k-1]-1;
+    if (Math.abs(chg) > 0.25) jumps.push({date:rows[k].date, pct:chg*100});
+  }
+  return {
+    startDate: rows[startIdx].date, endDate: rows[rows.length-1].date,
+    baseClose: baseClose, lastClose: lastClose,
+    strategyRet: (finalAssets/START-1)*100,
+    buyHoldRet: (lastClose/baseClose-1)*100,
+    finalAssets: finalAssets, buyHoldFinal: START*lastClose/baseClose,
+    trades: trades, wins: wins, netWins: netWins,
+    winRate: trades.length ? wins/trades.length*100 : null,
+    netWinRate: trades.length ? netWins/trades.length*100 : null,
+    mdd: mdd*100, mddPeakDate: mddPeakDate, mddTroughDate: mddTroughDate,
+    holding: shares > 0, holdingDays: holdingDays, evalDays: equity.length,
+    openTrade: shares > 0 ? {entryDate:entryDate, entryPrice:entryPrice,
+      unrealizedPct: ((shares*lastClose*(1-FEE-TAX))/(shares*entryPrice*(1+FEE))-1)*100} : null,
+    pending: pending ? {action:pending.action, reason:pending.reason,
+      signalDate: rows[pending.signalIdx].date} : null,
+    equity: equity, jumps: jumps
+  };
+}
+function drawEquityChart(canvas, equity){
+  btChartCache.set(canvas, equity);
+  var s = setupCanvas(canvas, 280), ctx = s.ctx, W = s.w, H = s.h;
+  var padL = 6, padR = 64, padT = 12, padB = 24, plotH = H-padT-padB;
+  var min = Infinity, max = -Infinity;
+  equity.forEach(function(e){
+    min = Math.min(min, e.strategy, e.buyHold);
+    max = Math.max(max, e.strategy, e.buyHold);
+  });
+  if (!isFinite(min)) return;
+  var span = (max-min) || 1; min -= span*0.06; max += span*0.06;
+  if (min > 0 && min < 1000000) min = Math.min(min, 950000);
+  var n = equity.length;
+  function X(i){ return padL + (W-padL-padR) * (n===1 ? 0.5 : i/(n-1)); }
+  function Y(v){ return padT + plotH * (1 - (v-min)/(max-min)); }
+  ctx.clearRect(0,0,W,H);
+  ctx.font = "11px sans-serif"; ctx.fillStyle = cssVar("--muted"); ctx.strokeStyle = cssVar("--line");
+  for (var g=0;g<=4;g++){
+    var v = min + (max-min)*g/4, y = Y(v);
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillText(fmt(Math.round(v/10000))+" 萬", W-padR+6, y+4);
+  }
+  ctx.fillStyle = cssVar("--muted");
+  ctx.fillText(equity[0].date, padL, H-6);
+  var ld = equity[n-1].date;
+  ctx.fillText(ld, W-padR-ctx.measureText(ld).width, H-6);
+  function line(key, color, width){
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width;
+    for (var i=0;i<n;i++){
+      if (i===0) ctx.moveTo(X(i), Y(equity[i][key])); else ctx.lineTo(X(i), Y(equity[i][key]));
+    }
+    ctx.stroke(); ctx.lineWidth = 1;
+  }
+  line("buyHold", cssVar("--ma60"), 2);
+  line("strategy", cssVar("--price"), 2.4);
+}
+function readBtParams(){
+  var fast = Number($("bt-fast").value), slow = Number($("bt-slow").value);
+  var stopOn = $("bt-stop-on").value === "1", takeOn = $("bt-take-on").value === "1";
+  var stop = Number($("bt-stop").value), take = Number($("bt-take").value);
+  if (!isFinite(fast) || fast % 1 !== 0 || fast < 2 || fast > 60)
+    return {error:"快均線天數請填 2 到 60 之間的整數（預設 5）。"};
+  if (!isFinite(slow) || slow % 1 !== 0 || slow < 5 || slow > 250)
+    return {error:"慢均線天數請填 5 到 250 之間的整數（預設 20）。"};
+  if (fast >= slow)
+    return {error:"快均線必須比慢均線短：快均線 "+fast+" 日、慢均線 "+slow+" 日這樣交叉沒有意義，請把快均線改小或慢均線改大。"};
+  if (stopOn && (!isFinite(stop) || stop < 0.5 || stop > 50))
+    return {error:"停損幅度請填 0.5% 到 50% 之間（預設 5%），或把停損改成「關閉」。"};
+  if (takeOn && (!isFinite(take) || take < 0.5 || take > 200))
+    return {error:"停利幅度請填 0.5% 到 200% 之間（預設 10%），或把停利改成「關閉」。"};
+  return {params:{
+    fast: fast, slow: slow,
+    useVolume: $("bt-vol").value === "1",
+    stopPct: stopOn ? stop : null,
+    takePct: takeOn ? take : null,
+    useRsi: $("bt-rsi").value === "1"
+  }, years: Number($("bt-years").value)};
+}
+function btRuleText(p){
+  return "進場：MA"+p.fast+" 黃金交叉 MA"+p.slow+(p.useVolume?" 且成交量大於 10 日均量":"（不看量能）")+
+    "；出場：死亡交叉"+(p.useRsi?"、RSI 大於 70 後收黑":"")+
+    (p.stopPct!==null?"、停損 "+fmt(p.stopPct,1)+"%":"")+
+    (p.takePct!==null?"、停利 "+fmt(p.takePct,1)+"%":"")+
+    "。訊號隔一交易日收盤執行，扣手續費與證交稅，起始 100 萬元全倉。";
+}
+function runBt(id){
+  var status = $("bt-status"), result = $("bt-result"), btn = $("bt-go");
+  if (/^(TX|MTX|TMF)$/i.test(id)){
+    setStatus(status, "error", "回測只適用於股票與 ETF，期貨（"+id.toUpperCase()+"）有到期結算與槓桿，算法完全不同，所以不適用。請輸入股票代號，例如 2330；想看期貨請到「期貨分析」分頁。");
+    result.innerHTML = ""; return;
+  }
+  if (!/^[0-9A-Za-z]{4,10}$/.test(id)){
+    setStatus(status, "error", "股票代號格式看起來不對（例如 2330、0050、00878），請確認後再按一次「開始回測」。");
+    result.innerHTML = ""; return;
+  }
+  var read = readBtParams();
+  if (read.error){ setStatus(status, "error", read.error); return; }
+  var p = read.params, years = read.years;
+  btLoadedFor = id;
+  setStatus(status, "loading", "正在抓取 "+id+" 近 "+years+" 年股價並逐日模擬…");
+  btn.disabled = true;
+  var periodStart = new Date();
+  periodStart.setFullYear(periodStart.getFullYear() - years);
+  var fetchStart = new Date(periodStart.getTime());
+  fetchStart.setDate(fetchStart.getDate() - (p.slow*2 + 90));
+  fetchData("TaiwanStockPrice", id, dateStr(fetchStart)).then(function(rows){
+    var norm = normalizeStock(rows);
+    if (!norm.length){
+      setStatus(status, "error", "查不到代號「"+id+"」的股價資料。請確認代號是否正確（例如 2330、0050），改好後再按一次「開始回測」。");
+      result.innerHTML = ""; return;
+    }
+    var periodStartStr = dateStr(periodStart);
+    var startIdx = -1;
+    for (var i=0;i<norm.length;i++){ if (norm[i].date >= periodStartStr){ startIdx = i; break; } }
+    if (startIdx < 0) startIdx = norm.length - 1;
+    var shortened = false;
+    if (startIdx < p.slow){ startIdx = p.slow; shortened = true; }
+    if (norm.length - startIdx < 30){
+      setStatus(status, "error", "代號「"+id+"」的歷史資料太少（可用交易日不足），算不出可靠的回測，所以不顯示結果。可能是新上市股票，過一段時間再來看，或把慢均線改短、期間改短。");
+      result.innerHTML = ""; return;
+    }
+    var r = computeBacktest(norm, startIdx, p);
+    var html = '<h3 style="margin-top:16px">股票 '+esc(id)+' 回測結果</h3>';
+    html += '<p class="muted">回測期間 '+r.startDate+' 至 '+r.endDate+'（起算日收盤 '+fmt(r.baseClose, r.baseClose<100?2:0)+' 元，期末收盤 '+fmt(r.lastClose, r.lastClose<100?2:0)+' 元）。'+
+      (shortened ? '這檔股票的歷史資料不足以涵蓋完整 '+years+' 年加暖身期，實際起算日已往後調整為 '+r.startDate+'。' : '')+
+      '起算日之前的資料只用來暖身計算均線與 RSI，不計入報酬；「買了放著」與策略從同一個起算日開始比，未扣買賣成本、未含股利。</p>';
+    html += '<p class="small muted">'+btRuleText(p)+'</p>';
+    if (r.jumps.length){
+      html += '<div class="disclaimer"><strong>資料失真警告：</strong>期間內出現 '+r.jumps.length+' 次單日漲跌超過 25%（'+
+        r.jumps.slice(0,5).map(function(j){return j.date+' '+pct(j.pct);}).join('、')+
+        (r.jumps.length>5?' 等':'')+'）。台股單日漲跌幅上限約 10%，這種跳空通常是股票分割或除權息造成的未還原價格落差，不是真的漲跌，回測數字很可能已被扭曲，請勿直接採信。</div>';
+    }
+    html += '<div class="grid">';
+    html += statCard("策略總報酬", '<span class="'+cls(r.strategyRet)+'">'+pct(r.strategyRet)+'</span>', "扣手續費與證交稅後", "100 萬元照規則進出、扣掉所有交易成本後，期末變成多少的報酬率。這是回測最重要的數字，要和「買了放著」一起看。");
+    html += statCard("買了放著報酬", '<span class="'+cls(r.buyHoldRet)+'">'+pct(r.buyHoldRet)+'</span>', "同起算日，未扣成本、未含股利", "起算日買進後完全不動、放到期末的報酬率。策略如果跑不贏買了放著，代表這段期間的進出反而拖累了報酬。");
+    html += statCard("勝率（未扣費用）", btRate(r.winRate), r.trades.length ? r.wins+" 勝 / "+r.trades.length+" 次已完成交易" : "尚無已完成交易", "已完成交易中，賣出價高於買入價的比例，還沒扣手續費與證交稅。這是「方向猜對」的比例，不等於真的賺到錢：小賺的交易，扣掉成本後可能反而賠錢，所以要和下一格的扣費後勝率一起看。");
+    html += statCard("勝率（扣費後）", btRate(r.netWinRate), r.trades.length ? r.netWins+" 勝 / "+r.trades.length+" 次已完成交易" : "尚無已完成交易", "扣掉買賣手續費（各 0.1425%）與賣出證交稅（0.3%）後，淨報酬大於 0、真正賺到錢的交易比例。來回成本約 0.59%，所以未扣費用只小賺不到約 0.59% 的交易，扣費後就會變成賠錢——這就是兩種勝率會有落差的原因。");
+    html += statCard("交易次數", fmt(r.trades.length)+" 次", "已完成買賣來回", "交易次數太少，結果可能只是運氣，統計上不可靠；次數太多，成本會一點一點吃掉報酬。");
+    html += statCard("最大回撤", '<span class="'+cls(r.mdd)+'">'+pct(r.mdd)+'</span>', r.mddTroughDate ? "高點 "+r.mddPeakDate+" → 低點 "+r.mddTroughDate : "期間內未回撤", "資金曲線從最高點跌到最低點的最大幅度，代表照這套規則操作，帳面最慘時要承受多深的虧損。回撤太深，實際操作時多數人會撐不住而放棄。");
+    html += statCard("期末資產", fmt(Math.round(r.finalAssets))+" 元", "起始 1,000,000 元；買了放著約 "+fmt(Math.round(r.buyHoldFinal))+" 元", "策略期末的總資產。期末若還持倉，以期末收盤價估值，尚未扣賣出成本。");
+    html += statCard("目前狀態", r.holding ? "持倉中" : "空手", r.holding ? "買入 "+r.openTrade.entryDate+" @ "+fmt(r.openTrade.entryPrice, r.openTrade.entryPrice<100?2:0)+" 元，未實現淨報酬約 "+pct(r.openTrade.unrealizedPct) : "持倉天數佔期間 "+fmt(r.evalDays?r.holdingDays/r.evalDays*100:0,0)+"%", "回測結束時是持有股票還是空手。空手天數越多，錯過上漲行情的機會成本越高；持倉中的未實現報酬還沒落袋，之後漲跌都可能改變結果。");
+    html += '</div>';
+    html += '<h3>資金曲線：策略 vs 買了放著</h3>';
+    html += '<div class="legend"><span><i style="background:var(--price)"></i>策略（期末 '+fmt(Math.round(r.finalAssets/10000))+' 萬）</span>'+
+      '<span><i style="background:var(--ma60)"></i>買了放著（期末約 '+fmt(Math.round(r.buyHoldFinal/10000))+' 萬，未扣成本、未含股利）</span></div>';
+    html += '<div class="chart-box"><canvas class="chart bt-chart" aria-label="資金曲線圖"></canvas></div>';
+    if (r.pending){
+      html += '<p class="small muted">最新訊號：'+r.pending.signalDate+' 出現'+(r.pending.action==="buy"?"進場（黃金交叉）":"出場（"+esc(r.pending.reason)+"）")+'訊號，依規則隔一交易日才執行，所以回測期末尚未成交。這是規則的紀律，不是預測。</p>';
+    }
+    html += '<h3>白話解讀</h3><div class="interp">';
+    var diff = r.strategyRet - r.buyHoldRet;
+    html += interpBox("和買了放著比", "這段期間策略總報酬 "+pct(r.strategyRet)+"，買了放著 "+pct(r.buyHoldRet)+"，策略"+(diff>=0?"領先":"落後")+" "+fmt(Math.abs(diff),2)+" 個百分點。"+
+      (diff<0 ? "也就是說，這套進出規則在這段期間反而拖累了報酬——常見原因是停利太早把大行情切掉、進場條件太嚴格常常空手，或出場太慢漲上去又跌回來。" :
+                "但領先過去不代表未來也會領先，要看交易次數夠不夠、最大回撤自己撐不撐得住。"));
+    html += interpBox("勝率陷阱", r.winRate===null ? "這段期間沒有完成任何交易，勝率無從計算，這本身就說明規則可能太嚴格、幾乎不出手。" :
+      "未扣費用勝率 "+btRate(r.winRate)+"（"+r.wins+" 勝 / "+r.trades.length+" 次，賣出價高於買入價），"+
+      "扣手續費與證交稅後真正賺錢的勝率是 "+btRate(r.netWinRate)+"（"+r.netWins+" 勝 / "+r.trades.length+" 次）。"+
+      (r.netWins < r.wins ? "兩者有落差，代表有 "+(r.wins-r.netWins)+" 次交易未扣費用時是小賺、扣掉約 0.59% 的來回成本後卻變成賠錢——小賺被成本吃掉了。" :
+       "這次兩種勝率相同，代表沒有交易是小賺到被成本吃掉的。")+
+      (r.winRate>=50 && diff<0 ? "未扣費用勝率看起來不錯，但總報酬還是輸給買了放著。這正是勝率最騙人的地方：贏小錢、輸大錢，或空手錯過主升段，勝率再高都沒用。" :
+       "勝率要和總報酬、最大回撤、交易次數一起看，單看勝率最容易被騙：贏小錢輸大錢，勝率 90% 照樣虧錢。"));
+    html += interpBox("最大回撤與風險", "最大回撤 "+pct(r.mdd)+(r.mddTroughDate?"（"+r.mddPeakDate+" 高點到 "+r.mddTroughDate+" 低點）":"")+"，代表帳面最慘時從高點跌了這麼多。先問自己：真的遇到這種跌幅，我會不會恐慌賣出？撐不住的策略，績效再好也跟你無關。持倉天數佔期間約 "+fmt(r.evalDays?r.holdingDays/r.evalDays*100:0,0)+"%，其餘時間空手等待訊號。");
+    html += interpBox("過度最佳化警告", "改參數讓歷史績效變漂亮很容易，但那通常只是把參數調到剛好背下過去，未來不一定重演。參數越簡單、邏輯越說得通（為什麼這個交叉應該有效），越可信；一直調到績效最好看為止，叫過度最佳化。換一檔股票、換一段期間還成立，才比較像真本事。");
+    html += interpBox("限制與需要再查證", "本回測用未還原價格（分割、除權息跳空會扭曲結果，「買了放著」未含股利）、假設可買小數股且隔日收盤一定成交得到、未計滑價與漲跌停買不到賣不掉的情況。過去的結果不代表未來，這不是買賣建議；做任何決定前，請把財報、估值、籌碼與自己的風險承受度一起看。");
+    html += '</div>';
+    html += '<h3>交易明細（已完成 '+r.trades.length+' 次）</h3>';
+    if (!r.trades.length && !r.holding){
+      html += '<p class="muted">這段期間規則沒有完成任何交易。可能是進場條件太嚴格，或這段期間沒有出現符合條件的黃金交叉。</p>';
+    } else {
+      r.trades.forEach(function(t, idx){
+        html += '<div class="trade-row">'+
+          '<div class="f"><span class="k">第 '+(idx+1)+' 次・買入</span><span class="v">'+t.entryDate+' @ '+fmt(t.entryPrice, t.entryPrice<100?2:0)+' 元</span></div>'+
+          '<div class="f"><span class="k">賣出（'+esc(t.reason)+'）</span><span class="v">'+t.exitDate+' @ '+fmt(t.exitPrice, t.exitPrice<100?2:0)+' 元</span></div>'+
+          '<div class="f"><span class="k">淨報酬（扣手續費與證交稅後）</span><span class="v '+cls(t.netPct)+'">'+pct(t.netPct)+'（'+fmtSigned(Math.round(t.netPnl))+' 元）'+(t.win && !t.netWin ? '・未扣費用小賺 '+pct(t.grossPct)+'，被成本吃掉' : '・未扣費用 '+pct(t.grossPct))+'</span></div>'+
+          '</div>';
+      });
+      if (r.holding){
+        html += '<div class="trade-row">'+
+          '<div class="f"><span class="k">進行中・買入</span><span class="v">'+r.openTrade.entryDate+' @ '+fmt(r.openTrade.entryPrice, r.openTrade.entryPrice<100?2:0)+' 元</span></div>'+
+          '<div class="f"><span class="k">期末狀態</span><span class="v">持倉中（期末收盤 '+fmt(r.lastClose, r.lastClose<100?2:0)+' 元）</span></div>'+
+          '<div class="f"><span class="k">未實現淨報酬（約）</span><span class="v '+cls(r.openTrade.unrealizedPct)+'">'+pct(r.openTrade.unrealizedPct)+'</span></div>'+
+          '</div>';
+      }
+      html += '<p class="small muted">買賣日期都是實際執行日（訊號隔一交易日收盤成交）。每筆報酬以扣手續費與證交稅後的淨報酬為主（括號內附未扣費用的報酬對照）。兩種勝率的差別就在這裡：未扣費用勝率只看賣出價有沒有高於買入價，扣費後勝率看淨報酬是否大於 0；小賺不到約 0.59% 的交易，扣費後會由勝轉敗。</p>';
+    }
+    html += '<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn secondary" id="bt-to-stock">看股票 '+esc(id)+' 的趨勢分析</button></p>';
+    result.innerHTML = html;
+    setStatus(status, "", "");
+    var canvas = result.querySelector("canvas.bt-chart");
+    if (canvas) drawEquityChart(canvas, r.equity);
+    var toStock = $("bt-to-stock");
+    if (toStock) toStock.addEventListener("click", function(){
+      switchTab("panel-stock");
+      $("stock-id").value = id;
+      runStock(id, Number($("stock-range").value));
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  }).catch(function(){
+    setStatus(status, "error", "目前連不上資料來源，所以沒有顯示任何數字——寧可空白，也不拿假資料充數。下一步：確認網路連線後，過幾分鐘再按一次「開始回測」。");
+  }).then(function(){ btn.disabled = false; });
+}
+
+/* ---------- 選股篩選（即時掃描內嵌股票池，候選名單不是買進建議） ---------- */
+/* 股票池建立日期 2026-12-16：依證交所 2026-12-15 STOCK_DAY_ALL 全市場成交資料，
+   取成交金額前 80 名普通股（四碼、非 00 開頭、股價 >= 10 元）內嵌。
+   證交所 OpenAPI 無 CORS 標頭，瀏覽器直抓會被擋，所以股票池在建置時內嵌、頁面只 fetch FinMind。 */
+var SCREEN_POOL = [
+  {id:"2330",name:"台積電"}, {id:"2454",name:"聯發科"}, {id:"3661",name:"世芯-KY"}, {id:"1303",name:"南亞"},
+  {id:"3443",name:"創意"}, {id:"3037",name:"欣興"}, {id:"3189",name:"景碩"}, {id:"2308",name:"台達電"},
+  {id:"7765",name:"中華資安"}, {id:"2327",name:"國巨*"}, {id:"1802",name:"台玻"}, {id:"2383",name:"台光電"},
+  {id:"8046",name:"南電"}, {id:"2368",name:"金像電"}, {id:"2408",name:"南亞科"}, {id:"2313",name:"華通"},
+  {id:"4958",name:"臻鼎-KY"}, {id:"3711",name:"日月光投控"}, {id:"3653",name:"健策"}, {id:"3017",name:"奇鋐"},
+  {id:"2345",name:"智邦"}, {id:"2468",name:"華經"}, {id:"2317",name:"鴻海"}, {id:"2303",name:"聯電"},
+  {id:"6285",name:"啟碁"}, {id:"3715",name:"定穎投控"}, {id:"2344",name:"華邦電"}, {id:"3008",name:"大立光"},
+  {id:"2059",name:"川湖"}, {id:"2360",name:"致茂"}, {id:"2379",name:"瑞昱"}, {id:"6669",name:"緯穎"},
+  {id:"3026",name:"禾伸堂"}, {id:"7769",name:"鴻勁"}, {id:"2464",name:"盟立"}, {id:"8996",name:"高力"},
+  {id:"3665",name:"貿聯-KY"}, {id:"2492",name:"華新科"}, {id:"3231",name:"緯創"}, {id:"2395",name:"研華"},
+  {id:"2891",name:"中信金"}, {id:"4916",name:"事欣科"}, {id:"2881",name:"富邦金"}, {id:"2412",name:"中華電"},
+  {id:"2603",name:"長榮"}, {id:"6805",name:"富世達"}, {id:"2471",name:"資通"}, {id:"2409",name:"友達"},
+  {id:"2618",name:"長榮航"}, {id:"6446",name:"藥華藥"}, {id:"2887",name:"台新新光金"}, {id:"6416",name:"瑞祺電通"},
+  {id:"2882",name:"國泰金"}, {id:"2355",name:"敬鵬"}, {id:"2337",name:"旺宏"}, {id:"2382",name:"廣達"},
+  {id:"3481",name:"群創"}, {id:"2449",name:"京元電子"}, {id:"6770",name:"力積電"}, {id:"3167",name:"大量"},
+  {id:"2357",name:"華碩"}, {id:"2466",name:"冠西電"}, {id:"2359",name:"所羅門"}, {id:"3704",name:"合勤控"},
+  {id:"6515",name:"穎崴"}, {id:"4576",name:"大銀微系統"}, {id:"7750",name:"新代"}, {id:"6278",name:"台表科"},
+  {id:"2301",name:"光寶科"}, {id:"3533",name:"嘉澤"}, {id:"2376",name:"技嘉"}, {id:"1795",name:"美時"},
+  {id:"2634",name:"漢翔"}, {id:"6505",name:"台塑化"}, {id:"3029",name:"零壹"}, {id:"3044",name:"健鼎"},
+  {id:"6213",name:"聯茂"}, {id:"6531",name:"愛普*"}, {id:"6672",name:"騰輝電子-KY"}, {id:"2885",name:"元大金"}
+];
+var SCREEN_KEY = "tw-screen-last-v1";
+var screenLoaded = false, screenRunning = false, screenAbort = null, screenLastReq = 0;
+function screenSleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+/* 逐檔抓資料，請求間隔至少 0.3 秒；可被取消按鈕中斷 */
+async function screenFetch(dataset, id, start, signal){
+  var wait = 300 - (Date.now() - screenLastReq);
+  if (screenLastReq && wait > 0) await screenSleep(wait);
+  screenLastReq = Date.now();
+  var url = API + "?dataset=" + encodeURIComponent(dataset) +
+            "&data_id=" + encodeURIComponent(id) +
+            "&start_date=" + encodeURIComponent(start);
+  var res = await fetch(url, {signal: signal});
+  if (!res.ok) throw new Error("http " + res.status);
+  var j = await res.json();
+  if (!j || !Array.isArray(j.data)) throw new Error("bad response");
+  return j.data;
+}
+/* 第一階段粗篩：趨勢＋量能＋金額＋排除條件。通過回傳數字，沒通過回傳 null */
+function screenStage1(rows){
+  var norm = normalizeStock(rows);
+  if (norm.length < 61) return null;
+  var closes = norm.map(function(r){ return r.close; });
+  var last = norm.length - 1, cur = norm[last], prev = norm[last-1];
+  var ma20 = movingAvg(closes, 20)[last], ma60 = movingAvg(closes, 60)[last];
+  if (ma20 === null || ma60 === null) return null;
+  var dayPct = prev.close ? (cur.close/prev.close - 1) * 100 : null;
+  if (cur.close < 10) return null;
+  if (dayPct !== null && Math.abs(dayPct) > 25) return null;
+  var volSum = 0;
+  for (var k=last-20;k<last;k++) volSum += norm[k].volume || 0;
+  var volAvg20 = volSum / 20;
+  var volRatio = volAvg20 > 0 ? (cur.volume || 0) / volAvg20 : null;
+  var amount = cur.close * (cur.volume || 0); /* 估算成交金額（元） */
+  if (!(cur.close > ma20 && ma20 > ma60)) return null;
+  if (!(volRatio !== null && volRatio > 1)) return null;
+  if (!(amount >= 100000000)) return null;
+  return {date: cur.date, close: cur.close, dayPct: dayPct, ma20: ma20, ma60: ma60,
+          volRatio: volRatio, amount: amount};
+}
+function screenResultCard(r){
+  function lots(v){
+    return '<span class="'+cls(v)+'">'+fmtSigned(Math.round(v))+' 張</span>';
+  }
+  return '<div class="screen-row">'+
+    '<div class="head"><span class="name">'+esc(r.id)+' '+esc(r.name)+'</span>'+
+    '<span class="close">'+fmt(r.close, r.close<100?2:0)+' 元</span>'+
+    '<span class="'+cls(r.dayPct)+'">'+pct(r.dayPct)+'</span>'+
+    '<span class="muted small">股價日期 '+esc(r.date)+'</span></div>'+
+    '<div class="screen-grid">'+
+    '<div class="f"><span class="k">MA20 / MA60</span><span class="v">'+fmt(r.ma20,1)+' / '+fmt(r.ma60,1)+'</span></div>'+
+    '<div class="f"><span class="k">量比（量 ÷ 前20日均量）</span><span class="v">'+fmt(r.volRatio,2)+' 倍</span></div>'+
+    '<div class="f"><span class="k">成交金額（估算）</span><span class="v">約 '+fmt(r.amount/100000000,1)+' 億元</span></div>'+
+    '<div class="f"><span class="k">外資近5日</span><span class="v">'+lots(r.foreign5)+'</span></div>'+
+    '<div class="f"><span class="k">投信近5日</span><span class="v">'+lots(r.trust5)+'</span></div>'+
+    '<div class="f"><span class="k">PE（近3年百分位）</span><span class="v">'+fmt(r.pe,1)+' 倍（約第 '+fmt(r.pePct,1)+' 百分位）</span></div>'+
+    '</div>'+
+    '<p class="small muted" style="margin:8px 0 0">入選理由：收盤站上 MA20 且 MA20 大於 MA60、量比 '+fmt(r.volRatio,2)+' 倍、成交金額估算約 '+fmt(r.amount/100000000,1)+' 億元、'+
+    (r.foreign5 > 0 && r.trust5 > 0 ? '外資與投信近5日都買超' : r.foreign5 > 0 ? '外資近5日買超' : '投信近5日買超')+
+    '、PE 不在近3年最貴的 10% 區間。法人資料至 '+esc(r.instDate)+'，PE 資料至 '+esc(r.peDate)+'。</p>'+
+    '<div class="screen-actions">'+
+    '<button type="button" data-screen-open="'+esc(r.id)+'">看 '+esc(r.id)+' 趨勢與籌碼</button>'+
+    '<button type="button" class="secondary" data-screen-watch="'+esc(r.id)+'">加入自選</button>'+
+    '</div></div>';
+}
+function renderScreenResults(data, note){
+  var box = $("screen-result");
+  var when = data.runAt ? new Date(data.runAt).toLocaleString("zh-TW") : "";
+  var html = '<h3 style="margin-top:16px">候選名單（'+data.results.length+' 檔，依量比由高到低）</h3>';
+  html += '<p class="muted small">'+(note ? esc(note)+' ' : '')+
+    '篩選時間 '+esc(when)+'，掃描 '+data.scanned+' / '+data.total+' 檔'+
+    (data.dataDate ? '，股價資料日期 '+esc(data.dataDate) : '')+
+    '。這是候選名單，不是買進建議。</p>';
+  if (!data.results.length){
+    html += '<p>這次沒有股票同時符合全部條件。這不代表市場沒有機會，只代表用這組條件、在這個股票池、這個時間點，找不到同時滿足趨勢、量能、籌碼與估值的標的。條件太嚴或市況偏弱時，名單是空的很正常，不要為了湊名單硬改條件。</p>';
+  } else {
+    html += data.results.map(screenResultCard).join("");
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-screen-open]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-screen-open");
+      switchTab("panel-stock");
+      $("stock-id").value = id;
+      runStock(id, Number($("stock-range").value));
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+  box.querySelectorAll("[data-screen-watch]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-screen-watch");
+      var added = addWatch("stock", id);
+      watchLoaded = false;
+      setStatus($("screen-status"), "loading",
+        added ? "已把股票 "+id+" 加入自選清單（只存在這台瀏覽器）。"
+              : "股票 "+id+" 已經在自選清單裡了。");
+    });
+  });
+}
+function loadLastScreen(){
+  screenLoaded = true;
+  try {
+    var raw = localStorage.getItem(SCREEN_KEY);
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    if (data && Array.isArray(data.results))
+      renderScreenResults(data, "這是上次篩選的結果（存在這台瀏覽器），按「開始篩選」會重新掃描並覆蓋。");
+  } catch(e){}
+}
+async function runScreen(){
+  if (screenRunning) return;
+  screenRunning = true;
+  screenAbort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var signal = screenAbort ? screenAbort.signal : undefined;
+  var goBtn = $("screen-go"), cancelBtn = $("screen-cancel");
+  var status = $("screen-status"), prog = $("screen-progress"),
+      bar = $("screen-bar"), progText = $("screen-progress-text");
+  goBtn.disabled = true; cancelBtn.disabled = false;
+  setStatus(status, "", "");
+  prog.className = "progress-wrap show";
+  var total = SCREEN_POOL.length, scanned = 0, pass1 = 0, pass2 = 0,
+      peExcluded = 0, requests = 0, results = [], dataDate = null;
+  var startedAt = Date.now(), failure = null, cancelled = false;
+  function progress(stage, stock){
+    bar.style.width = Math.round(scanned/total*100) + "%";
+    progText.textContent = "已掃描 "+scanned+" / "+total+" 檔・目前階段："+stage+
+      (stock ? "（"+stock.id+" "+stock.name+"）" : "")+
+      "・已入圍 "+results.length+" 檔・已送出 "+requests+" 次請求";
+  }
+  try {
+    for (var i=0;i<total;i++){
+      var stock = SCREEN_POOL[i];
+      progress("第一階段粗篩（股價、均線、量能）", stock);
+      requests++;
+      var priceRows = await screenFetch("TaiwanStockPrice", stock.id, startDate(5, 0), signal);
+      scanned++;
+      var s1 = screenStage1(priceRows);
+      var normLast = normalizeStock(priceRows);
+      if (normLast.length && (!dataDate || normLast[normLast.length-1].date > dataDate))
+        dataDate = normLast[normLast.length-1].date;
+      if (!s1) continue;
+      pass1++;
+      progress("第二階段（法人近5日買賣超）", stock);
+      requests++;
+      var instRows = await screenFetch("TaiwanStockInstitutionalInvestorsBuySell", stock.id, startDate(0, 20), signal);
+      var inst = summarizeInst(instRows);
+      if (!inst || !(inst.sum5.foreign > 0 || inst.sum5.trust > 0)) continue;
+      pass2++;
+      progress("第三階段（PE 近3年百分位）", stock);
+      requests++;
+      var perRowsRaw = await screenFetch("TaiwanStockPER", stock.id, startDate(38, 0), signal);
+      var perRows = (perRowsRaw || []).filter(function(r){ return r.date; })
+        .sort(function(x,y){ return x.date < y.date ? -1 : 1; });
+      var perLatest = perRows.length ? perRows[perRows.length-1] : null;
+      if (!perLatest || !(perLatest.PER > 0)){ peExcluded++; continue; }
+      var win = peWindow(perRows, perLatest.date, 3);
+      if (!win || win.percentile === null){ peExcluded++; continue; }
+      if (win.percentile > 90) continue;
+      results.push({
+        id: stock.id, name: stock.name, date: s1.date, close: s1.close, dayPct: s1.dayPct,
+        ma20: s1.ma20, ma60: s1.ma60, volRatio: s1.volRatio, amount: s1.amount,
+        foreign5: inst.sum5.foreign, trust5: inst.sum5.trust, instDate: inst.latest.date,
+        pe: perLatest.PER, pePct: win.percentile, peDate: perLatest.date
+      });
+    }
+  } catch(e){
+    if (e && (e.name === "AbortError" || (signal && signal.aborted))) cancelled = true;
+    else failure = e;
+  }
+  var seconds = Math.round((Date.now() - startedAt) / 1000);
+  results.sort(function(a,b){ return b.volRatio - a.volRatio; });
+  var data = {runAt: new Date().toISOString(), scanned: scanned, total: total,
+              dataDate: dataDate, results: results};
+  prog.className = "progress-wrap";
+  goBtn.disabled = false; cancelBtn.disabled = true;
+  screenRunning = false; screenAbort = null;
+  if (cancelled){
+    setStatus(status, "error", "已取消篩選。取消前掃描了 "+scanned+" / "+total+" 檔，下面是已完成部分找到的 "+results.length+" 檔候選（不完整，不要當成完整名單）；上次的完整結果沒有被覆蓋。想看完整名單請重新按「開始篩選」。");
+    renderScreenResults(data, "這是取消前的部分結果，不完整。");
+    return;
+  }
+  if (failure){
+    var is429 = failure && String(failure.message || "").indexOf("429") >= 0;
+    setStatus(status, "error", is429
+      ? "資料來源回應 429（請求太頻繁被限流），篩選已停下。停下前掃描了 "+scanned+" / "+total+" 檔，下面是已完成部分找到的 "+results.length+" 檔候選（不完整）；上次的完整結果沒有被覆蓋。下一步：等幾分鐘再重新按「開始篩選」，不要連續猛按。"
+      : "抓資料時發生問題（"+(failure && failure.message ? failure.message : "連線失敗")+"），篩選已停下，沒有拿假資料充數。停下前掃描了 "+scanned+" / "+total+" 檔，下面是已完成部分找到的 "+results.length+" 檔候選（不完整）；上次的完整結果沒有被覆蓋。下一步：確認網路後，過幾分鐘再重新按「開始篩選」。");
+    renderScreenResults(data, "這是中斷前的部分結果，不完整。");
+    return;
+  }
+  try { localStorage.setItem(SCREEN_KEY, JSON.stringify(data)); } catch(e){}
+  renderScreenResults(data, "");
+  setStatus(status, "loading", "篩選完成：掃描 "+total+" 檔，第一階段粗篩通過 "+pass1+" 檔，法人條件通過 "+pass2+" 檔，最終入選 "+results.length+" 檔"+
+    (peExcluded ? "（另有 "+peExcluded+" 檔因 PE 缺失或小於等於 0 被排除）" : "")+
+    "。共送出 "+requests+" 次請求，耗時約 "+seconds+" 秒。結果已存在這台瀏覽器，下次開啟會先顯示這份名單與時間。");
 }
 
 /* ---------- 自選清單（localStorage，只存這台瀏覽器） ---------- */
@@ -1258,6 +2236,9 @@ function switchTab(panelId){
   if (panelId === "panel-futures" && !futLoaded) runFutures(currentFut, Number($("fut-range").value));
   if (panelId === "panel-watch" && !watchLoaded) renderWatch();
   if (panelId === "panel-fin" && finLoadedFor !== $("fin-id").value.trim()) runFin($("fin-id").value.trim() || currentStock);
+  if (panelId === "panel-val" && valLoadedFor !== $("val-id").value.trim()) runVal($("val-id").value.trim() || currentStock);
+  if (panelId === "panel-bt" && btLoadedFor !== $("bt-id").value.trim()) runBt($("bt-id").value.trim() || currentStock);
+  if (panelId === "panel-screen" && !screenLoaded) loadLastScreen();
 }
 function selectFut(id){
   currentFut = id;
@@ -1313,7 +2294,35 @@ document.querySelectorAll("[data-fin]").forEach(function(b){
     runFin(b.getAttribute("data-fin"));
   });
 });
+$("val-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var id = $("val-id").value.trim();
+  if (!id){ setStatus($("val-status"), "error", "請先輸入股票代號，例如 2330。"); return; }
+  runVal(id);
+});
+document.querySelectorAll("[data-val]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $("val-id").value = b.getAttribute("data-val");
+    runVal(b.getAttribute("data-val"));
+  });
+});
+$("bt-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  var id = $("bt-id").value.trim();
+  if (!id){ setStatus($("bt-status"), "error", "請先輸入股票代號，例如 2330。"); return; }
+  runBt(id);
+});
+document.querySelectorAll("[data-bt]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $("bt-id").value = b.getAttribute("data-bt");
+    runBt(b.getAttribute("data-bt"));
+  });
+});
 $("watch-refresh").addEventListener("click", renderWatch);
+$("screen-go").addEventListener("click", runScreen);
+$("screen-cancel").addEventListener("click", function(){
+  if (screenAbort) screenAbort.abort();
+});
 var resizeTimer = null;
 window.addEventListener("resize", function(){
   clearTimeout(resizeTimer);
@@ -1321,6 +2330,8 @@ window.addEventListener("resize", function(){
     document.querySelectorAll("canvas.chart").forEach(function(c){
       var a = chartCache.get(c);
       if (a) drawPriceChart(c, a, c.getAttribute("data-unit")||"");
+      var eq = btChartCache.get(c);
+      if (eq) drawEquityChart(c, eq);
     });
   }, 250);
 });
